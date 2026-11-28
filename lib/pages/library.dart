@@ -1947,6 +1947,13 @@ class YearTicksPainter extends CustomPainter {
 double _artistSpine(LibraryArtist a) =>
     40 + (a.name.hashCode % 25).abs().toDouble();
 
+/// The photo a shelf card shows: the source's own avatar, else the one looked
+/// up by [ArtistPhotos]. Photos that came from the lookup are only in the
+/// photo cache, not on the artist, so both the card and the intro that warms
+/// it have to resolve them the same way.
+String _artistPhoto(LibraryArtist a) =>
+    a.hasAvatar ? a.cover : ArtistPhotos.cachedFor(a.name) ?? '';
+
 bool _trackByArtist(Track t, LibraryArtist a) =>
     t.artist == a.name ||
     t.artist.contains(a.name) ||
@@ -1977,7 +1984,18 @@ Widget _art(
             coverImage(cover),
           ),
           fit: BoxFit.cover,
-          // The tone above stays visible until the image is decoded.
+          // The tone above stays visible until the image is decoded. A photo
+          // that arrives late (looked up after the card opened) fades in
+          // instead of blinking, and a new provider never blanks the old frame.
+          gaplessPlayback: true,
+          frameBuilder: (_, child, frame, sync) => sync
+              ? child
+              : AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  child: child,
+                ),
           errorBuilder: (_, _, _) => const SizedBox.expand(),
         ),
     ],
@@ -2056,16 +2074,19 @@ class _ArtistsBodyState extends State<_ArtistsBody>
       // 100 and scroll in, so the opening frame isn't always the first artist.
       final target = n > 2 ? math.Random().nextInt(math.min(100, n)) : 0;
       _target = target;
-      final photo = list[target].hasAvatar ? list[target].cover : '';
+      final photo = _artistPhoto(list[target]);
       if (photo.isNotEmpty) {
         final px = (380 * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2))
             .ceil();
+        // Warm the 380px photo and its cover tone before the scroll ends, or
+        // the opened card blinks in (same as the album shelf).
         unawaited(
           precacheImage(
             ResizeImage.resizeIfNeeded(px, null, coverImage(photo)),
             context,
           ),
         );
+        unawaited(CoverColors.instance.load(photo));
       }
       _anim.value = 0;
       _anim.animateTo(
@@ -2298,7 +2319,7 @@ class _ArtistShelfItem extends StatelessWidget {
     final a = artist;
     // Artist photos only: when the source doesn't provide one, show a neutral
     // placeholder instead of borrowing an album cover.
-    final photo = a.hasAvatar ? a.cover : ArtistPhotos.cachedFor(a.name) ?? '';
+    final photo = _artistPhoto(a);
     final pal = photo.isEmpty
         ? CoverPalette.fromColor(P.raised)
         : CoverColors.instance.peek(photo) ?? CoverPalette.fallback;
