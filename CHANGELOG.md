@@ -2,6 +2,14 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [3.1.0] - 2026-11-28
+
+- 应用更名为 Music（窗口标题、应用列表、关于页）。 / Renamed the app to Music (window title, app launcher, About page).
+- 艺人页改为唱片架，写真优先用歌曲来源（网易云 / Deezer）的真实艺人照片，不再用专辑封面凑数。 / Artists get a record shelf of their own, with real artist photos from the songs' source instead of borrowed album covers.
+- 音乐库和 Coverflow 去掉歌单标签页。 / Dropped the playlists tab from the library and Coverflow.
+- 修复切标签或进入 Coverflow 后方向键要先点一下才生效的问题。 / Fixed arrow keys staying dead until a click after switching tabs or opening Coverflow.
+- 修复艺人唱片架开场滑动到目标时封面闪一下的问题。 / Fixed the opened card blinking in as the artist shelf scrolls to its target.
+
 ## [Unreleased]
 
 - 支持 Intel Mac，提供独立安装包和自动更新。 / Support Intel Macs with a separate installer and automatic updates.
