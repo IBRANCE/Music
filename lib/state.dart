@@ -462,13 +462,18 @@ class AppState extends ChangeNotifier {
       return c != 0 ? c : a.year.compareTo(b.year);
     });
     if (gen != _scanGen) return false;
+    if (out.isNotEmpty) {
+      final ids = {for (final a in out) a.id};
+      if (!ids.contains(shelfId)) {
+        final playing = track.ref?.album.id ?? '';
+        shelfId = ids.contains(playing) ? playing : out.first.id;
+        _savePrefs({'shelfId': shelfId});
+      }
+    }
     libraryAlbums = out;
     _libraries.remove('local');
     await CoverColors.instance.preload(out.map((a) => a.cover));
 
-    if (out.isNotEmpty) {
-      if (!out.any((a) => a.id == shelfId)) shelfId = out.first.id;
-    }
     notifyListeners();
     return true;
   }
@@ -3662,8 +3667,23 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Persist the shelf selection without rebuilding the UI (called from build).
+  void rememberShelfId(String id) {
+    if (shelfId == id) return;
+    shelfId = id;
+    _savePrefs({'shelfId': id});
+  }
+
+  /// Remembers the album the record shelf is centred on.
+  void setShelfId(String id) {
+    if (shelfId == id) return;
+    shelfId = id;
+    _savePrefs({'shelfId': id});
+    notifyListeners();
+  }
+
   // ───── A bit of page state kept across pages ─────
-  String shelfId = '';
+  String shelfId = _prefs()['shelfId'] as String? ?? '';
   int shelfSort = 1;
 
   /// Saved albums (ids as used by [albumOf]).

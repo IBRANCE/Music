@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../cover_color.dart';
 import '../data.dart';
 import '../theme.dart';
 
@@ -71,15 +72,21 @@ class Cover extends StatelessWidget {
     // Local/network covers can be thousands of pixels; decode at display size so lists don't decode full-size images.
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2;
     final px = w == null ? null : (w! * scale * dpr).ceil();
-    Widget img = Image(
-      image: ResizeImage.resizeIfNeeded(px, null, coverImage(id)),
-      width: w,
-      height: h,
-      fit: BoxFit.cover,
-      filterQuality: FilterQuality.medium,
-      gaplessPlayback: true,
-      errorBuilder: (_, _, _) =>
-          Container(width: w, height: h, color: P.raised),
+    final tone = CoverColors.instance.peek(id)?.card;
+    Widget img = Stack(
+      fit: StackFit.expand,
+      children: [
+        ColoredBox(color: tone ?? P.raised),
+        Image(
+          image: ResizeImage.resizeIfNeeded(px, null, coverImage(id)),
+          width: w,
+          height: h,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => const SizedBox.expand(),
+        ),
+      ],
     );
     if (scale != 1) img = Transform.scale(scale: scale, child: img);
     final child = SizedBox(width: w, height: h, child: img);

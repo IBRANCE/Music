@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart';
@@ -336,6 +337,7 @@ class _AlbumsBodyState extends State<_AlbumsBody>
   late final AnimationController _anim = AnimationController.unbounded(
     vsync: this,
   )..addStatusListener((_) => mounted ? setState(() {}) : null);
+
   int _target = -1; // index to stop at; -1 means not positioned yet
   double? _drag; // continuous position while dragging
 
@@ -375,9 +377,7 @@ class _AlbumsBodyState extends State<_AlbumsBody>
       curve: const SpringCurve(bounce: 0.06),
     );
     final app = context.appRead;
-    if (list[_target].id != app.shelfId) {
-      app.update(() => app.shelfId = list[_target].id);
-    }
+    app.setShelfId(list[_target].id);
     setState(() {});
   }
 
@@ -403,9 +403,27 @@ class _AlbumsBodyState extends State<_AlbumsBody>
     final n = list.length;
     final sel = math.max(0, list.indexWhere((a) => a.id == app.shelfId));
     if (_target < 0) {
-      // First display: stop right at the selected record
-      _target = sel;
-      _anim.value = sel.toDouble();
+      // First display: pick a random record from the first 100 so the intro
+      // scroll stays short, then scroll in from the first record.
+      final target = n > 2 ? math.Random().nextInt(math.min(100, n)) : sel;
+      _target = target;
+      app.rememberShelfId(list[target].id);
+      // The opened card shows a 380px cover that hasn't been decoded at this
+      // size yet; warm it before the scroll ends so it doesn't blink in.
+      final px = (380 * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2))
+          .ceil();
+      unawaited(
+        precacheImage(
+          ResizeImage.resizeIfNeeded(px, null, coverImage(list[target].cover)),
+          context,
+        ),
+      );
+      _anim.value = 0;
+      _anim.animateTo(
+        target.toDouble(),
+        duration: Duration(milliseconds: math.min(2500, 1200 + target * 150)),
+        curve: Curves.easeInQuad,
+      );
     } else if (sel != _target && _drag == null) {
       // Selection changed elsewhere (sorting, menu): slide over
       _target = sel;
@@ -518,13 +536,7 @@ class _AlbumsBodyState extends State<_AlbumsBody>
                                         for (var i = first; i <= last; i++)
                                           LayoutId(
                                             id: i,
-                                            child: FadeIn(
-                                              key: ValueKey(list[i].id),
-                                              delay: math.min(
-                                                (i - sel).abs() * 25,
-                                                400,
-                                              ),
-                                              dy: 24,
+                                            child: RepaintBoundary(
                                               child: _ShelfItem(
                                                 album: list[i],
                                                 open: _shelfOpen(i, pos),
@@ -703,7 +715,7 @@ _ShelfMetrics _shelfMetrics(List<double> spines, double pos) {
   if (n == 0) return (0, -1);
   final m = _shelfMetrics(spines, pos);
   final shift = viewportWidth / 2 - m.anchor;
-  const margin = 80.0;
+  const margin = 240.0;
   var first = n, last = -1;
   for (var i = 0; i < n; i++) {
     final left = shift + m.centers[i] - m.widths[i] / 2;
@@ -2071,7 +2083,7 @@ class _PlaylistCardView extends StatelessWidget {
                     scale: h ? 1.04 : 1,
                     duration: const Duration(milliseconds: 400),
                     curve: Curves.easeOutCubic,
-                    child: _art(p.cover, 48),
+                    child: _art(context, p.cover, 48),
                   ),
                 ),
               ),
@@ -2153,6 +2165,8 @@ class _ArtistsBody extends StatelessWidget {
 }
 
 /// Bubbles of real artists: those with more songs are larger and nearer the center, spiralling outward; scrolls vertically.
+/// Every bubble is laid out immediately; [_] art shows its cover tone first and
+/// swaps in the decoded image, so the page never sits empty.
 class _ArtistCloud extends StatelessWidget {
   const _ArtistCloud({required this.artists});
   final List<LibraryArtist> artists;
@@ -2172,19 +2186,15 @@ class _ArtistCloud extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                for (final (i, (a, c, d)) in placed.indexed)
+                for (final (a, c, d) in placed)
                   Positioned(
                     left: c.dx - d / 2 - 40,
                     top: c.dy - d / 2,
                     width: d + 80,
-                    child: FadeIn(
-                      delay: math.min(i, 30) * 35,
-                      dy: 0,
-                      child: _BubbleView(
-                        bubble: Bubble(a.name, a.cover, d),
-                        route: a.route,
-                        selected: a.name == app.track.artist,
-                      ),
+                    child: _BubbleView(
+                      bubble: Bubble(a.name, a.cover, d),
+                      route: a.route,
+                      selected: a.name == app.track.artist,
                     ),
                   ),
               ],
@@ -2211,18 +2221,36 @@ final _clouds =
 }
 
 /// The cover; a background with a music note when there's no cover.
-Widget _art(String cover, double icon) => cover.isEmpty
-    ? ColoredBox(
-        color: P.dark ? wa(0.08) : ba(0.06),
-        child: Center(
+Widget _art(
+  BuildContext context,
+  String cover,
+  double icon, {
+  double? displaySize,
+}) {
+  final size = displaySize ?? icon * 3;
+  final tone = CoverColors.instance.peek(cover)?.card;
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: tone ?? (P.dark ? wa(0.08) : ba(0.06))),
+      if (cover.isEmpty)
+        Center(
           child: Ico('music', size: icon, color: P.faint),
+        )
+      else
+        Image(
+          image: ResizeImage.resizeIfNeeded(
+            (size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2)).ceil(),
+            null,
+            coverImage(cover),
+          ),
+          fit: BoxFit.cover,
+          // The tone above stays visible until the image is decoded.
+          errorBuilder: (_, _, _) => const SizedBox.expand(),
         ),
-      )
-    : Image(
-        image: coverImage(cover),
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _art('', icon),
-      );
+    ],
+  );
+}
 
 class _BubbleView extends StatelessWidget {
   const _BubbleView({
@@ -2241,42 +2269,37 @@ class _BubbleView extends StatelessWidget {
     final b = bubble;
     return Tap(
       onTap: route.isEmpty ? null : () => context.appRead.go(route),
-      builder: (_, h, p) => PressScale(
-        pressed: p,
-        hover: h,
-        up: 1.06,
-        down: 0.96,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: medium,
-              width: b.d,
-              height: b.d,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: selected ? Border.all(color: accent, width: 3) : null,
-                boxShadow: [
-                  BoxShadow(
-                    color: ba(h ? 0.5 : 0),
-                    blurRadius: 30,
-                    offset: const Offset(0, 14),
-                    spreadRadius: -6,
-                  ),
-                ],
-              ),
-              child: ClipOval(child: _art(b.cover, b.d / 3)),
+      builder: (_, h, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: b.d,
+            height: b.d,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: selected ? Border.all(color: accent, width: 3) : null,
+              boxShadow: [
+                BoxShadow(
+                  color: ba(h ? 0.5 : 0),
+                  blurRadius: 30,
+                  offset: const Offset(0, 14),
+                  spreadRadius: -6,
+                ),
+              ],
             ),
-            const SizedBox(height: 6),
-            tx(
-              b.name,
-              b.d >= 140 ? 15 : 13,
-              w: w700,
-              f: F.semi,
-              c: selected ? accent : P.ink,
+            child: ClipOval(
+              child: _art(context, b.cover, b.d / 3, displaySize: b.d),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 6),
+          tx(
+            b.name,
+            b.d >= 140 ? 15 : 13,
+            w: w700,
+            f: F.semi,
+            c: selected ? accent : P.ink,
+          ),
+        ],
       ),
     );
   }
