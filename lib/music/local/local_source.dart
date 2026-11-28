@@ -16,6 +16,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../../l10n/l10n.dart';
+import '../../version.dart' show appVersion;
 import '../lrc.dart';
 import '../models.dart';
 import '../source.dart';
@@ -58,6 +59,7 @@ class LocalEntry {
     required this.durationMs,
     required this.cover,
     required this.modified,
+    required this.size,
   });
 
   final String path, title, album, cover;
@@ -66,15 +68,78 @@ class LocalEntry {
   String albumArtist;
   final List<String> artists;
   final int year, disc, number, durationMs;
+
+  /// File mtime and size are enough to tell whether a cached entry is still valid.
   final DateTime modified;
+  final int size;
+
+  LocalEntry copyWith({String? cover}) => LocalEntry(
+    path: path,
+    title: title,
+    artists: artists,
+    album: album,
+    albumArtist: albumArtist,
+    year: year,
+    disc: disc,
+    number: number,
+    durationMs: durationMs,
+    cover: cover ?? this.cover,
+    modified: modified,
+    size: size,
+  );
 }
+
+Map<String, dynamic> _entryToJson(LocalEntry e) => {
+  'path': e.path,
+  'title': e.title,
+  'artists': e.artists,
+  'album': e.album,
+  'albumArtist': e.albumArtist,
+  'year': e.year,
+  'disc': e.disc,
+  'number': e.number,
+  'durationMs': e.durationMs,
+  'cover': e.cover,
+  'modified': e.modified.toIso8601String(),
+  'size': e.size,
+};
+
+LocalEntry _entryFromJson(Map<String, dynamic> j) => LocalEntry(
+  path: j['path'] as String,
+  title: j['title'] as String,
+  artists: [for (final x in j['artists'] as List) '$x'],
+  album: j['album'] as String,
+  albumArtist: j['albumArtist'] as String,
+  year: j['year'] as int,
+  disc: j['disc'] as int,
+  number: j['number'] as int,
+  durationMs: j['durationMs'] as int,
+  cover: j['cover'] as String,
+  modified: DateTime.parse(j['modified'] as String),
+  size: j['size'] as int,
+);
 
 class LocalSource extends Source {
   /// [folders]: folders to scan; [cacheDir]: where covers extracted from tags are stored.
-  LocalSource({required this.folders, required this.cacheDir});
+  /// [indexFile]: optional persistent index so unchanged files skip tag parsing.
+  /// [forceRescan]: ignore the index and read every tag.
+  LocalSource({
+    required this.folders,
+    required this.cacheDir,
+    this.indexFile,
+    this.forceRescan = false,
+  });
 
   final List<String> folders;
   final String cacheDir;
+  final String? indexFile;
+  final bool forceRescan;
+
+  static const _indexSchema = 1;
+
+  List<String> get _normalizedFolders => [
+    for (final f in {for (final f in folders) p.normalize(f)}) f,
+  ];
 
   @override
   SourceInfo get info => SourceInfo(
@@ -120,6 +185,57 @@ class LocalSource extends Source {
     if (!_cancel.isCompleted) _cancel.complete();
   }
 
+  /// Cached entries from the last full scan, only when folders/app version match.
+  Map<String, LocalEntry> _loadIndex() {
+    final file = indexFile;
+    if (file == null || forceRescan) return const {};
+    try {
+      final doc =
+          jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>;
+      if (doc['schema'] != _indexSchema ||
+          doc['appVersion'] != appVersion ||
+          doc['folders'] is! List) {
+        return const {};
+      }
+      final savedFolders = [for (final x in doc['folders'] as List) '$x'];
+      final current = _normalizedFolders;
+      if (savedFolders.length != current.length ||
+          !savedFolders.every((f) => current.contains(f))) {
+        return const {};
+      }
+      final entries = doc['entries'];
+      if (entries is! List) return const {};
+      return {
+        for (final x in entries)
+          if (x is Map<String, dynamic>)
+            (x['path'] as String): _entryFromJson(x),
+      };
+    } catch (_) {
+      // Missing, truncated or from an older build: just do a full scan.
+      return const {};
+    }
+  }
+
+  void _saveIndex(List<LocalEntry> list) {
+    final file = indexFile;
+    if (file == null) return;
+    try {
+      final doc = <String, dynamic>{
+        'schema': _indexSchema,
+        'appVersion': appVersion,
+        'folders': _normalizedFolders,
+        'entries': [for (final e in list) _entryToJson(e)],
+      };
+      final f = File(file);
+      f.parent.createSync(recursive: true);
+      final tmp = File('$file.tmp');
+      tmp.writeAsStringSync(jsonEncode(doc), flush: true);
+      tmp.renameSync(file);
+    } catch (_) {
+      // The index is only an optimization; a failed write must not break playback.
+    }
+  }
+
   /// Rescans all folders. Reading tags is synchronous IO, so each folder runs in its own
   /// background isolate. A folder that fails or stalls for [stall] is skipped and listed in
   /// [unreadable]; the others still make it into the index. [onProgress] gets the number of files read so far.
@@ -128,12 +244,23 @@ class LocalSource extends Source {
     Duration stall = stallTimeout,
   }) async {
     final folders = {for (final f in this.folders) p.normalize(f)};
+    final cached = _loadIndex();
     var done = 0;
     final results = await Future.wait([
       for (final folder in folders)
-        _scanFolder(folder, cacheDir, stall, _cancel.future, () {
-          onProgress?.call(++done);
-        }),
+        _scanFolder(
+          folder,
+          cacheDir,
+          stall,
+          _cancel.future,
+          () {
+            onProgress?.call(++done);
+          },
+          [
+            for (final e in cached.values)
+              if (p.isWithin(folder, e.path)) e,
+          ],
+        ),
     ]);
     if (_cancel.isCompleted) throw ScanCancelled();
     final failed = <String>[];
@@ -152,6 +279,7 @@ class LocalSource extends Source {
     _fillAlbumArtists(list);
     unreadable = failed;
     _index(list);
+    _saveIndex(list);
   }
 
   void _index(List<LocalEntry> list) {
@@ -475,6 +603,7 @@ Future<List<LocalEntry>?> _scanFolder(
   Duration stall,
   Future<void> cancel,
   void Function() onFile,
+  List<LocalEntry> cached,
 ) async {
   final port = ReceivePort();
   final result = Completer<List<LocalEntry>?>();
@@ -511,7 +640,7 @@ Future<List<LocalEntry>?> _scanFolder(
   try {
     iso = await Isolate.spawn(
       _folderWorker,
-      (port.sendPort, folder, cacheDir),
+      (port.sendPort, folder, cacheDir, cached),
       onError: port.sendPort,
       onExit: port.sendPort,
     );
@@ -525,8 +654,8 @@ Future<List<LocalEntry>?> _scanFolder(
 /// Runs in the worker isolate. Sends 0 for each directory listed and 1 for each file read
 /// (both reset the watchdog), then [_Done] with every recognised audio file. Files whose tags
 /// can't be read are included too, falling back to the file name.
-void _folderWorker((SendPort, String, String) args) {
-  final (out, folder, cacheDir) = args;
+void _folderWorker((SendPort, String, String, List<LocalEntry>) args) {
+  final (out, folder, cacheDir, cached) = args;
   final root = Directory(folder);
   // A missing folder (e.g. an unplugged drive or a default that doesn't exist) is just empty.
   if (!root.existsSync()) return out.send(const _Done([]));
@@ -535,10 +664,25 @@ void _folderWorker((SendPort, String, String) args) {
   files.sort((a, b) => a.path.compareTo(b.path));
   final folderCovers = <String, String>{};
   final tagCovers = <String, String>{}; // album key → extracted cover
+  final cachedByPath = {for (final e in cached) e.path: e};
+  String coverIn(String dir) =>
+      folderCovers.putIfAbsent(dir, () => _folderCover(dir));
   final entries = <LocalEntry>[];
   for (final f in files) {
     final path = p.normalize(f.absolute.path);
-    entries.add(_entry(f, path, cacheDir, folderCovers, tagCovers));
+    final st = f.statSync();
+    final c = cachedByPath[path];
+    if (c != null && c.size == st.size && c.modified == st.modified) {
+      // Tags didn't change. Folder covers are cheap to re-check and may have
+      // been replaced, so keep the cached tag cover only when no folder cover exists.
+      final dir = p.dirname(path);
+      final (folder: albumFolder, disc: _) = _albumLocation(dir);
+      var cover = coverIn(dir);
+      if (cover.isEmpty && albumFolder != dir) cover = coverIn(albumFolder);
+      entries.add(c.copyWith(cover: cover.isEmpty ? c.cover : cover));
+    } else {
+      entries.add(_entry(f, path, cacheDir, folderCovers, tagCovers));
+    }
     out.send(1);
   }
   out.send(_Done(entries));
@@ -649,6 +793,7 @@ LocalEntry _entry(
   Map<String, String> tagCovers,
 ) {
   tags.AudioMetadata? m;
+  final st = f.statSync();
   try {
     m = _readScanMetadata(f);
   } catch (_) {
@@ -693,7 +838,8 @@ LocalEntry _entry(
     number: m?.trackNumber ?? 0,
     durationMs: duration?.inMilliseconds ?? 0,
     cover: cover,
-    modified: f.statSync().modified,
+    modified: st.modified,
+    size: st.size,
   );
 }
 

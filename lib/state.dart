@@ -366,7 +366,9 @@ class AppState extends ChangeNotifier {
 
   /// "Rescan" in the empty state: shows a message if it's still empty after scanning.
   Future<void> rescanLibrary() async {
-    if (await loadLibrary() && !hasLibrary) showToast(L.sourceNoMusicFound);
+    if (await loadLibrary(force: true) && !hasLibrary) {
+      showToast(L.sourceNoMusicFound);
+    }
   }
 
   /// Stops the running scan; the library keeps what it had before.
@@ -374,14 +376,14 @@ class AppState extends ChangeNotifier {
 
   /// Scans local music and builds the shelf; when there are songs, replaces the queue with the first album (without playing).
   /// A new call supersedes a running one. Returns false when the scan was cancelled or superseded.
-  Future<bool> loadLibrary({List<String>? folders}) async {
+  Future<bool> loadLibrary({List<String>? folders, bool force = false}) async {
     final gen = ++_scanGen;
     _scanSrc?.cancelScan();
     scanning = true;
     scanProgress = 0;
     notifyListeners();
     try {
-      return await _scanLocal(folders, gen);
+      return await _scanLocal(folders, gen, force);
     } on ScanCancelled {
       return false;
     } finally {
@@ -393,10 +395,12 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<bool> _scanLocal(List<String>? folders, int gen) async {
+  Future<bool> _scanLocal(List<String>? folders, int gen, bool force) async {
     final src = LocalSource(
       folders: folders ?? musicFolders,
       cacheDir: _cacheDir(),
+      indexFile: p.join(supportDir(), 'library-index.json'),
+      forceRescan: force,
     );
     _scanSrc = src;
     final sinceNotify = Stopwatch()..start();
