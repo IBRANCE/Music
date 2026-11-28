@@ -382,6 +382,20 @@ class _AlbumsBodyState extends State<_AlbumsBody>
   }
 
   @override
+  void initState() {
+    super.initState();
+    _takeFocus();
+  }
+
+  /// Autofocus is ignored while the outgoing tab still holds focus, so the
+  /// arrow keys would stay dead until the user clicked the new shelf once.
+  /// Ask for focus explicitly; it's deferred until the node is in the tree, so
+  /// it also works when the shelf only appears after the library finishes loading.
+  void _takeFocus() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && !_focus.hasFocus) _focus.requestFocus();
+  });
+
+  @override
   void dispose() {
     _anim.dispose();
     _focus.dispose();
@@ -2209,6 +2223,18 @@ class _ArtistsBodyState extends State<_ArtistsBody>
 
   int _target = -1;
   double? _drag;
+
+  @override
+  void initState() {
+    super.initState();
+    _takeFocus();
+  }
+
+  /// Same as the album shelf: take focus explicitly instead of relying on
+  /// autofocus, which is ignored while the outgoing tab still holds focus.
+  void _takeFocus() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && !_focus.hasFocus) _focus.requestFocus();
+  });
 
   void _goTo(List<LibraryArtist> list, int i) {
     _target = i.clamp(0, list.length - 1);

@@ -329,6 +329,19 @@ class _CoverflowPageState extends State<CoverflowPage>
   }
 
   @override
+  void initState() {
+    super.initState();
+    _takeFocus();
+  }
+
+  /// Autofocus is ignored while the page we came from still holds focus (it
+  /// stays mounted for the transition), which left the arrow keys dead until
+  /// the user clicked the stage once. Ask for focus explicitly instead.
+  void _takeFocus() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && !_focus.hasFocus) _focus.requestFocus();
+  });
+
+  @override
   void dispose() {
     _anim.dispose();
     _focus.dispose();
