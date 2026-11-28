@@ -139,7 +139,6 @@ void main() {
     'discover',
     'library/albums',
     'library/tracks',
-    'library/playlists',
     'library/artists',
     'coverflow/albums',
     'search',

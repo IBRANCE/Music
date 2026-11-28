@@ -39,9 +39,6 @@ class LibraryPage extends StatelessWidget {
       switch (tab) {
         case 'songs':
           body = const _SongsBody();
-        case 'playlists':
-          body = const _PlaylistsBody();
-          right = _PlaylistTabs();
         case 'artists':
           body = const _ArtistsBody();
         default:
@@ -103,11 +100,6 @@ class _LibraryHeader extends StatelessWidget {
         l.tabAlbums,
         lib == null ? '0' : n('albums', lib.albums.length),
         'albums',
-      ),
-      (
-        l.tabPlaylists,
-        lib == null ? '0' : n('playlists', lib.playlists.length),
-        'playlists',
       ),
       (
         l.tabArtists,
@@ -1948,215 +1940,6 @@ class YearTicksPainter extends CustomPainter {
       !listEquals(old.placedMarks, placedMarks);
 }
 
-// ═════════════ Playlists ═════════════
-
-int _playlistTab = 0;
-
-class _PlaylistTabs extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final app = context.app;
-    final l = context.l10n;
-    return TextTabs(
-      labels: [l.actionAll, l.libraryCreatedByMe, l.libraryCollected],
-      selected: _playlistTab,
-      onChanged: (i) => app.update(() => _playlistTab = i),
-    );
-  }
-}
-
-class _PlaylistsBody extends StatelessWidget {
-  const _PlaylistsBody();
-
-  @override
-  Widget build(BuildContext context) {
-    final app = context.app;
-    final l = context.l10n;
-    final lib = app.library!;
-    final source = app.sourceId;
-    final all = [
-      for (final p in lib.playlists)
-        PlaylistCard(
-          p.id,
-          p.name,
-          p.mine
-              ? (p.trackCount > 0
-                    ? l.countTracks(p.trackCount)
-                    : l.libraryCreatedByMe)
-              : (p.owner.isEmpty ? l.libraryCollected : p.owner),
-          p.imageUrl,
-          p.mine,
-        ),
-    ];
-    final empty = _emptyState(
-      context,
-      app,
-      'playlists',
-      all.length,
-      l.libraryNoPlaylists,
-    );
-    if (empty != null) return empty;
-    final list = all
-        .where((p) => _playlistTab == 0 || (_playlistTab == 1) == p.mine)
-        .toList();
-    return LayoutBuilder(
-      builder: (context, box) {
-        final cw = ((box.maxWidth - 80 - 3 * 16) / 4).floorToDouble();
-        return AnimatedSwitcher(
-          transitionBuilder: fadeOnly,
-          duration: const Duration(milliseconds: 260),
-          child: SingleChildScrollView(
-            key: ValueKey(_playlistTab),
-            padding: const EdgeInsets.fromLTRB(40, 8, 40, 120),
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              children: [
-                for (final (i, p) in list.indexed)
-                  FadeIn(
-                    delay: i * 40,
-                    dy: 16,
-                    child: _PlaylistCardView(
-                      card: p,
-                      width: cw,
-                      route: AppState.remoteRoute('playlist', source, p.id),
-                      onPlay: () => app.playPlaylist(source, p.id),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _PlaylistCardView extends StatelessWidget {
-  const _PlaylistCardView({
-    required this.card,
-    required this.width,
-    required this.route,
-    required this.onPlay,
-  });
-  final PlaylistCard card;
-  final double width;
-  final String route;
-  final Future<void> Function() onPlay;
-
-  @override
-  Widget build(BuildContext context) {
-    final app = context.appRead;
-    final p = card;
-    // Card background and text color are both extracted from the cover
-    final pal = CoverColors.instance.peek(p.cover) ?? CoverPalette.fallback;
-    final fg = pal.onCard;
-    return Tap(
-      onTap: () => app.go(route),
-      onMenu: (pos) => showMenu(
-        context,
-        pos,
-        playlistMenu(
-          context,
-          title: p.title,
-          meta: p.meta,
-          cover: p.cover,
-          onPlay: onPlay,
-        ),
-      ),
-      builder: (_, h, _) => AnimatedSlide(
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOutCubic,
-        offset: Offset(0, h ? -6 / 314 : 0),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
-          width: width,
-          height: 314,
-          padding: const EdgeInsets.all(8),
-          decoration: squircle(
-            24,
-            color: pal.card,
-            shadows: [
-              BoxShadow(
-                color: ba(h ? 0.6 : 0),
-                blurRadius: 40,
-                offset: const Offset(0, 18),
-                spreadRadius: -10,
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRSuperellipse(
-                borderRadius: BorderRadius.circular(18),
-                child: SizedBox(
-                  height: 206,
-                  width: double.infinity,
-                  child: AnimatedScale(
-                    scale: h ? 1.04 : 1,
-                    duration: const Duration(milliseconds: 400),
-                    curve: Curves.easeOutCubic,
-                    child: _art(context, p.cover, 48),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            tx(p.title, 20, w: w800, f: F.semi, c: fg),
-                            const SizedBox(height: 6),
-                            tx(
-                              p.meta,
-                              12,
-                              w: w600,
-                              c: fg.withValues(alpha: 0.7),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Tap(
-                        tip: context.l10n.actionPlay,
-                        onTap: onPlay,
-                        builder: (_, hh, pp) => PressScale(
-                          pressed: pp,
-                          hover: hh,
-                          up: 1.1,
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: pal.darkText ? darkInk : white,
-                              shape: BoxShape.circle,
-                            ),
-                            alignment: Alignment.center,
-                            child: Ico(
-                              'play',
-                              size: 20,
-                              color: pal.darkText ? white : darkInk,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // ═════════════ Artists: record shelf ═════════════
 
 /// Width of an artist's spine on the shelf. Spread by name so a row of
@@ -2169,7 +1952,7 @@ bool _trackByArtist(Track t, LibraryArtist a) =>
     t.artist.contains(a.name) ||
     (t.ref?.artists.any((x) => x.name == a.name) ?? false);
 
-/// Cover art with a cover-tone background, shared by the playlist cards.
+/// Cover art with a cover-tone background, used by the artist shelf.
 Widget _art(
   BuildContext context,
   String cover,

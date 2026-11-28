@@ -87,19 +87,17 @@ class _StageMetrics {
   double get titleTop => coverBottom + 9.8 * scale;
 }
 
-/// Four tabs, matching the library routes and part names of SourceLibrary one-to-one.
-const _tabs = ['songs', 'albums', 'playlists', 'artists'];
-const _parts = ['tracks', 'albums', 'playlists', 'artists'];
+/// Tabs, matching the library routes and part names of SourceLibrary one-to-one.
+const _tabs = ['songs', 'albums', 'artists'];
+const _parts = ['tracks', 'albums', 'artists'];
 List<String> _labels(AppLocalizations l) => [
   l.tabSongs,
   l.tabAlbums,
-  l.tabPlaylists,
   l.tabArtists,
 ];
 List<String> _empty(AppLocalizations l) => [
   l.libraryNoSongs,
   l.libraryNoAlbums,
-  l.libraryNoPlaylists,
   l.libraryNoArtists,
 ];
 
@@ -128,7 +126,7 @@ class _Item {
   /// Song key, used to tell whether the front one is playing.
   final String? trackKey;
 
-  /// [AppState.queueFrom] once the album, playlist or artist is played, used to tell whether it's playing.
+  /// [AppState.queueFrom] once the album or artist is played, used to tell whether it's playing.
   final String? from;
 
   /// Artist covers are shown round.
@@ -148,7 +146,7 @@ class _Item {
 class CoverflowPage extends StatefulWidget {
   const CoverflowPage({super.key, this.tab = 'albums'});
 
-  /// Tab selected on open: songs, albums, playlists, artists.
+  /// Tab selected on open: songs, albums, artists.
   final String tab;
 
   @override
@@ -218,7 +216,7 @@ class _CoverflowPageState extends State<CoverflowPage>
     final lib = app.library;
     final Object? src = lib == null
         ? null
-        : [lib.tracks, lib.albums, lib.playlists, lib.artists][_tab];
+        : [lib.tracks, lib.albums, lib.artists][_tab];
     if (_itemsTab == _tab &&
         identical(src, _itemsSrc) &&
         _itemsLocale == locale) {
@@ -249,19 +247,6 @@ class _CoverflowPageState extends State<CoverflowPage>
             route: AppState.albumRoute(a.id),
             play: () => app.playAlbumById(a.id),
             from: 'album:${a.id}',
-          ),
-      ],
-      2 => [
-        for (final p in lib.playlists)
-          _Item(
-            title: p.name,
-            sub: p.owner.isNotEmpty
-                ? p.owner
-                : (p.trackCount > 0 ? l.countTracks(p.trackCount) : ''),
-            cover: p.imageUrl,
-            route: AppState.remoteRoute('playlist', source, p.id),
-            play: () => app.playPlaylist(source, p.id),
-            from: 'playlist:$source/${p.id}',
           ),
       ],
       _ => [
@@ -393,12 +378,7 @@ class _CoverflowPageState extends State<CoverflowPage>
     final titleKey = ValueKey('$_tab/$_target');
     String count(int i) {
       if (lib == null) return '0';
-      final c = [
-        lib.tracks.length,
-        lib.albums.length,
-        lib.playlists.length,
-        lib.artists.length,
-      ][i];
+      final c = [lib.tracks.length, lib.albums.length, lib.artists.length][i];
       return c == 0 && lib.loading.contains(_parts[i])
           ? '…'
           : formatCount(c, locale);

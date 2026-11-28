@@ -172,11 +172,3 @@ class Bubble {
   final String name, cover;
   final double d;
 }
-
-// ───────────── Playlists ─────────────
-
-class PlaylistCard {
-  const PlaylistCard(this.id, this.title, this.meta, this.cover, this.mine);
-  final String id, title, meta, cover;
-  final bool mine; // card color is extracted from the cover by CoverColors
-}

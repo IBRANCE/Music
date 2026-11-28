@@ -470,10 +470,7 @@ class _Playlists extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(
-          context.l10n.profileMyPlaylists,
-          onAll: () => app.go('/library/playlists'),
-        ),
+        SectionTitle(context.l10n.profileMyPlaylists),
         const SizedBox(height: 10),
         Wrap(
           spacing: 16,
