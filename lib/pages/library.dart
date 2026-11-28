@@ -14,11 +14,11 @@ import '../menus.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
-import 'artist_cloud_layout.dart';
 import 'common.dart';
 import 'settings.dart' show openPluginSettings;
 import 'remote.dart' show Notice, errorText;
 import 'links.dart';
+import '../music/artist_photos.dart' show ArtistPhotos;
 
 /// Height of the library header (tab row); page content starts below it.
 const _headerH = 122.0;
@@ -2143,84 +2143,19 @@ class _PlaylistCardView extends StatelessWidget {
   }
 }
 
-// ═════════════ Artists: bubbles ═════════════
+// ═════════════ Artists: record shelf ═════════════
 
-class _ArtistsBody extends StatelessWidget {
-  const _ArtistsBody();
+/// Width of an artist's spine on the shelf. Spread by name so a row of
+/// similar-sized artist images still reads as separate records.
+double _artistSpine(LibraryArtist a) =>
+    40 + (a.name.hashCode % 25).abs().toDouble();
 
-  @override
-  Widget build(BuildContext context) {
-    final app = context.app;
-    final lib = app.library!;
-    final empty = _emptyState(
-      context,
-      app,
-      'artists',
-      lib.artists.length,
-      context.l10n.libraryNoArtists,
-    );
-    if (empty != null) return empty;
-    return _ArtistCloud(artists: lib.artists);
-  }
-}
+bool _trackByArtist(Track t, LibraryArtist a) =>
+    t.artist == a.name ||
+    t.artist.contains(a.name) ||
+    (t.ref?.artists.any((x) => x.name == a.name) ?? false);
 
-/// Bubbles of real artists: those with more songs are larger and nearer the center, spiralling outward; scrolls vertically.
-/// Every bubble is laid out immediately; [_] art shows its cover tone first and
-/// swaps in the decoded image, so the page never sits empty.
-class _ArtistCloud extends StatelessWidget {
-  const _ArtistCloud({required this.artists});
-  final List<LibraryArtist> artists;
-
-  @override
-  Widget build(BuildContext context) {
-    final app = context.app;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth - 80;
-        final (placed, height) = _cloud(artists, width);
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(40, 16, 40, 120),
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                for (final (a, c, d) in placed)
-                  Positioned(
-                    left: c.dx - d / 2 - 40,
-                    top: c.dy - d / 2,
-                    width: d + 80,
-                    child: _BubbleView(
-                      bubble: Bubble(a.name, a.cover, d),
-                      route: a.route,
-                      selected: a.name == app.track.artist,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-final _clouds =
-    Expando<(double, List<(LibraryArtist, Offset, double)>, double)>();
-
-(List<(LibraryArtist, Offset, double)>, double) _cloud(
-  List<LibraryArtist> artists,
-  double width,
-) {
-  final hit = _clouds[artists];
-  if (hit != null && hit.$1 == width) return (hit.$2, hit.$3);
-  final (shifted, height) = layoutArtistCloud(artists, width);
-  _clouds[artists] = (width, shifted, height);
-  return (shifted, height);
-}
-
-/// The cover; a background with a music note when there's no cover.
+/// Cover art with a cover-tone background, shared by the playlist cards.
 Widget _art(
   BuildContext context,
   String cover,
@@ -2252,54 +2187,495 @@ Widget _art(
   );
 }
 
-class _BubbleView extends StatelessWidget {
-  const _BubbleView({
-    required this.bubble,
-    required this.selected,
-    required this.route,
-  });
-  final Bubble bubble;
-  final bool selected;
+class _ArtistsBody extends StatefulWidget {
+  const _ArtistsBody();
 
-  /// Artist page; not tappable when empty.
-  final String route;
+  @override
+  State<_ArtistsBody> createState() => _ArtistsBodyState();
+}
+
+class _ArtistsBodyState extends State<_ArtistsBody>
+    with SingleTickerProviderStateMixin {
+  final _focus = FocusNode();
+
+  // Same feel as the album shelf: one continuous position drives the whole
+  // row, a fixed drag distance moves one artist, and release springs into place.
+  static const _designH = 760.0;
+  static const _dragPx = 115.0;
+
+  late final AnimationController _anim = AnimationController.unbounded(
+    vsync: this,
+  )..addStatusListener((_) => mounted ? setState(() {}) : null);
+
+  int _target = -1;
+  double? _drag;
+
+  void _goTo(List<LibraryArtist> list, int i) {
+    _target = i.clamp(0, list.length - 1);
+    _drag = null;
+    _anim.animateTo(
+      _target.toDouble(),
+      duration: const Duration(milliseconds: 520),
+      curve: const SpringCurve(bounce: 0.06),
+    );
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final b = bubble;
+    final app = context.app;
+    final list = List.of(app.library?.artists ?? const <LibraryArtist>[]);
+    final empty = _emptyState(
+      context,
+      app,
+      'artists',
+      list.length,
+      context.l10n.libraryNoArtists,
+    );
+    if (empty != null || list.isEmpty) return empty ?? const SizedBox();
+    final n = list.length;
+    if (_target >= n) _target = n - 1;
+    if (_target < 0) {
+      // Same intro as the album shelf: pick a random record from the first
+      // 100 and scroll in, so the opening frame isn't always the first artist.
+      final target = n > 2 ? math.Random().nextInt(math.min(100, n)) : 0;
+      _target = target;
+      final photo = list[target].hasAvatar ? list[target].cover : '';
+      if (photo.isNotEmpty) {
+        final px = (380 * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 2))
+            .ceil();
+        unawaited(
+          precacheImage(
+            ResizeImage.resizeIfNeeded(px, null, coverImage(photo)),
+            context,
+          ),
+        );
+      }
+      _anim.value = 0;
+      _anim.animateTo(
+        target.toDouble(),
+        duration: Duration(milliseconds: math.min(2500, 1200 + target * 150)),
+        curve: Curves.easeInQuad,
+      );
+    }
+    return Focus(
+      focusNode: _focus,
+      autofocus: true,
+      onKeyEvent: (_, e) {
+        if (e is! KeyDownEvent && e is! KeyRepeatEvent) {
+          return KeyEventResult.ignored;
+        }
+        if (e.logicalKey == LogicalKeyboardKey.arrowRight) {
+          _goTo(list, _target + 1);
+          return KeyEventResult.handled;
+        }
+        if (e.logicalKey == LogicalKeyboardKey.arrowLeft) {
+          _goTo(list, _target - 1);
+          return KeyEventResult.handled;
+        }
+        if (e.logicalKey == LogicalKeyboardKey.enter &&
+            list[_target].route.isNotEmpty) {
+          app.go(list[_target].route);
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final s = (box.maxHeight / _designH).clamp(0.55, 2.0);
+          final designWidth = box.maxWidth / s;
+          return FittedBox(
+            fit: BoxFit.contain,
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: box.maxWidth / s,
+              height: box.maxHeight / s,
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: 548,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onHorizontalDragStart: (_) {
+                        _anim.stop();
+                        _drag = _anim.value;
+                      },
+                      onHorizontalDragUpdate: (d) {
+                        if (_drag == null) return;
+                        _drag = (_drag! - d.delta.dx / _dragPx).clamp(
+                          -0.4,
+                          n - 1 + 0.4,
+                        );
+                        _anim.value = _drag!;
+                      },
+                      onHorizontalDragEnd: (d) {
+                        if (_drag == null) return;
+                        final v =
+                            _drag! -
+                            d.velocity.pixelsPerSecond.dx / _dragPx * 0.15;
+                        _goTo(list, v.round());
+                      },
+                      onHorizontalDragCancel: () {
+                        if (_drag != null) _goTo(list, _drag!.round());
+                      },
+                      child: Listener(
+                        onPointerSignal: (e) {
+                          if (e is PointerScrollEvent) {
+                            final d =
+                                e.scrollDelta.dx.abs() > e.scrollDelta.dy.abs()
+                                ? e.scrollDelta.dx
+                                : e.scrollDelta.dy;
+                            if (d.abs() > 4) {
+                              _goTo(list, _target + d.sign.toInt());
+                            }
+                          }
+                        },
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: AnimatedBuilder(
+                                animation: _anim,
+                                builder: (_, _) {
+                                  final pos = _anim.value;
+                                  final still =
+                                      _drag == null && !_anim.isAnimating;
+                                  final spines = [
+                                    for (final a in list) _artistSpine(a),
+                                  ];
+                                  final (first, last) = _visibleShelfRange(
+                                    spines,
+                                    pos,
+                                    designWidth,
+                                  );
+                                  return ClipRect(
+                                    child: CustomMultiChildLayout(
+                                      delegate: _CenterShelf(
+                                        spines: spines,
+                                        pos: pos,
+                                        first: first,
+                                        last: last,
+                                      ),
+                                      children: [
+                                        for (var i = first; i <= last; i++)
+                                          LayoutId(
+                                            id: i,
+                                            child: RepaintBoundary(
+                                              child: _ArtistShelfItem(
+                                                artist: list[i],
+                                                spine: spines[i],
+                                                open: _shelfOpen(i, pos),
+                                                still: still,
+                                                selected: i == _target,
+                                                onTap: () => i == _target
+                                                    ? list[i].route.isEmpty
+                                                          ? null
+                                                          : app.go(
+                                                              list[i].route,
+                                                            )
+                                                    : _goTo(list, i),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            for (final left in [true, false])
+                              Positioned(
+                                left: left ? 0 : null,
+                                right: left ? null : 0,
+                                top: 0,
+                                bottom: 0,
+                                width: 120,
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: left
+                                            ? Alignment.centerRight
+                                            : Alignment.centerLeft,
+                                        end: left
+                                            ? Alignment.centerLeft
+                                            : Alignment.centerRight,
+                                        colors: [
+                                          P.ground.withValues(alpha: 0),
+                                          P.ground,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _artistTimeline(list, _target),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _artistTimeline(List<LibraryArtist> list, int sel) {
+    final l = context.l10n;
+    final marks = <TickMark>[
+      for (var i = 0; i < list.length; i += 10)
+        (
+          pos: i.toDouble(),
+          text: '${i + 1}',
+          strong: i == sel,
+          level: i % 50 == 0 ? 2 : (i % 20 == 0 ? 1 : 0),
+        ),
+    ];
+    if (marks.every((m) => m.pos != sel)) {
+      marks.add((
+        pos: sel.toDouble(),
+        text: '${sel + 1}',
+        strong: true,
+        level: 0,
+      ));
+    }
+    marks.sort((a, b) => a.pos.compareTo(b.pos));
+    return _Timeline(
+      from: 0,
+      to: math.max(1, list.length - 1).toDouble(),
+      positions: [for (var i = 0; i < list.length; i++) i.toDouble()],
+      marks: marks,
+      current: sel,
+      hoverLabel: (_, i) =>
+          '${list[i].name} · ${l.countTracks(list[i].weight)}',
+      onPick: (i) => _goTo(list, i),
+    );
+  }
+}
+
+class _ArtistShelfItem extends StatelessWidget {
+  const _ArtistShelfItem({
+    required this.artist,
+    required this.spine,
+    required this.open,
+    required this.still,
+    required this.selected,
+    required this.onTap,
+  });
+  final LibraryArtist artist;
+  final double spine, open;
+  final bool still, selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: CoverColors.instance,
+    builder: (context, _) => _build(context),
+  );
+
+  Widget _build(BuildContext context) {
+    final a = artist;
+    // Artist photos only: when the source doesn't provide one, show a neutral
+    // placeholder instead of borrowing an album cover.
+    final photo = a.hasAvatar ? a.cover : ArtistPhotos.cachedFor(a.name) ?? '';
+    final pal = photo.isEmpty
+        ? CoverPalette.fromColor(P.raised)
+        : CoverColors.instance.peek(photo) ?? CoverPalette.fallback;
+    final bg = pal.card;
+    final fg = pal.onCard;
+    final o = open;
+    final w = spine + (420 - spine) * o;
+    final hgt = 512 + 36 * o;
+    final app = context.appRead;
+    final tracks = [
+      for (final t in app.library?.tracks ?? const <Track>[])
+        if (_trackByArtist(t, a)) t,
+    ];
     return Tap(
-      onTap: route.isEmpty ? null : () => context.appRead.go(route),
-      builder: (_, h, _) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: b.d,
-            height: b.d,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: selected ? Border.all(color: accent, width: 3) : null,
-              boxShadow: [
-                BoxShadow(
-                  color: ba(h ? 0.5 : 0),
-                  blurRadius: 30,
-                  offset: const Offset(0, 14),
-                  spreadRadius: -6,
+      onTap: onTap,
+      builder: (_, h, _) => AnimatedSlide(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        offset: Offset(0, h && still && o == 0 ? -10 / hgt : 0),
+        child: Container(
+          width: math.max(w, 1),
+          height: hgt,
+          margin: EdgeInsets.symmetric(horizontal: 8 * o),
+          decoration: squircle(
+            8 + 10 * o,
+            color: bg,
+            side: selected && o < 0.2
+                ? BorderSide(color: accent, width: 2)
+                : null,
+            shadows: o > 0.01
+                ? [
+                    BoxShadow(
+                      color: ba(0.67 * o),
+                      blurRadius: 48,
+                      offset: Offset(0, 24 * o),
+                      spreadRadius: -8,
+                    ),
+                  ]
+                : null,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              if (o < 0.6)
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: (1 - o / 0.6).clamp(0.0, 1.0),
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      maxWidth: spine,
+                      minWidth: spine,
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 18,
+                            left: 0,
+                            right: 0,
+                            height: hgt - spine - 30,
+                            child: RotatedBox(
+                              quarterTurns: 1,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Flexible(
+                                      flex: 2,
+                                      child: tx(
+                                        a.name,
+                                        15,
+                                        w: w800,
+                                        f: F.semi,
+                                        c: fg,
+                                        lines: 1,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    if (a.weight > 0)
+                                      Flexible(
+                                        child: tx(
+                                          '${a.weight}',
+                                          11,
+                                          w: w600,
+                                          c: fg.withValues(alpha: 0.7),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 6,
+                            bottom: 6,
+                            child: ClipOval(
+                              child: SizedBox(
+                                width: spine - 12,
+                                height: spine - 12,
+                                child: _art(
+                                  context,
+                                  photo,
+                                  (spine - 12) / 3,
+                                  displaySize: spine - 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-              ],
-            ),
-            child: ClipOval(
-              child: _art(context, b.cover, b.d / 3, displaySize: b.d),
-            ),
+              if (o > 0.4)
+                Positioned(
+                  left: 20,
+                  top: 20,
+                  child: Opacity(
+                    opacity: ((o - 0.4) / 0.6).clamp(0.0, 1.0),
+                    child: SizedBox(
+                      width: 380,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 380,
+                            height: 380,
+                            decoration: BoxDecoration(
+                              color: pal.deep,
+                              shape: BoxShape.circle,
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: _art(context, photo, 110, displaySize: 380),
+                          ),
+                          const SizedBox(height: 10),
+                          tx(a.name, 30, w: w900, f: F.wide, c: fg, lines: 2),
+                          const SizedBox(height: 6),
+                          if (a.weight > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 2),
+                              child: tx(
+                                context.l10n.countTracks(a.weight),
+                                13,
+                                w: w600,
+                                c: fg.withValues(alpha: 0.65),
+                              ),
+                            ),
+                          const SizedBox(height: 12),
+                          if (tracks.isNotEmpty)
+                            Tap(
+                              tip: context.l10n.actionPlay,
+                              onTap: () => app.playList(tracks, name: a.name),
+                              builder: (_, hh, p) => PressScale(
+                                pressed: p,
+                                hover: hh,
+                                up: 1.06,
+                                child: Container(
+                                  width: 56,
+                                  height: 56,
+                                  alignment: Alignment.center,
+                                  decoration: const BoxDecoration(
+                                    color: white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Padding(
+                                    padding: EdgeInsets.only(left: 1),
+                                    child: Ico(
+                                      'play',
+                                      size: 24,
+                                      color: darkInk,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(height: 6),
-          tx(
-            b.name,
-            b.d >= 140 ? 15 : 13,
-            w: w700,
-            f: F.semi,
-            c: selected ? accent : P.ink,
-          ),
-        ],
+        ),
       ),
     );
   }

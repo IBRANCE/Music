@@ -13,6 +13,7 @@ import '../menus.dart';
 import '../music/models.dart' as m;
 import '../cache/requests.dart';
 import '../music/source.dart';
+import '../music/artist_photos.dart' show ArtistPhotos;
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -1225,7 +1226,9 @@ ArtistData _artistData(AppLocalizations l, Source s, m.ArtistPage page) {
   ];
   return ArtistData(
     name: a.name,
-    avatar: a.imageUrl,
+    avatar: a.imageUrl.isNotEmpty
+        ? a.imageUrl
+        : ArtistPhotos.cachedFor(a.name) ?? '',
     following: a.following,
     follow: s.can(Op.followArtist) ? (on) => s.followArtist(a.id, on) : null,
     hot: _tracks(page.tracks, src),

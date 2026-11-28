@@ -12,6 +12,7 @@ import 'analytics.dart';
 import 'cover_color.dart';
 import 'data.dart';
 import 'l10n/l10n.dart';
+import 'music/artist_photos.dart';
 import 'music/local/local_source.dart';
 import 'music/lrc.dart' as lrc;
 import 'cache/audio_cache.dart';
@@ -1454,7 +1455,7 @@ class AppState extends ChangeNotifier {
         }),
     ]);
     if (stale()) return;
-    lib.artists = _libraryArtists(s.id, lib, artists);
+    _setArtists(s.id, lib, artists);
     notifyListeners();
   }
 
@@ -1468,7 +1469,7 @@ class AppState extends ChangeNotifier {
   ) async {
     List<m.Artist> artists = const [];
     void artistsChanged() {
-      lib.artists = _libraryArtists(s.id, lib, artists);
+      _setArtists(s.id, lib, artists);
     }
 
     Future<void> snap(
@@ -1667,7 +1668,52 @@ class AppState extends ChangeNotifier {
     return al;
   }
 
-  /// Artists in the bubbles: all artists from the source, or counted from songs and albums; sorted by song count
+  /// Rebuilds the artist list and fills in real photos in the background.
+  void _setArtists(String source, SourceLibrary lib, List<m.Artist> given) {
+    lib.artists = _libraryArtists(source, lib, given);
+    _enrichArtistPhotos(lib);
+  }
+
+  /// Finds/download artist photos for entries whose source didn't provide one.
+  /// Local files have no artist image in their tags, so photos come from a
+  /// public artist lookup and are cached on disk. Failures are silent: the
+  /// shelf falls back to a neutral placeholder, never an album cover.
+  void _enrichArtistPhotos(SourceLibrary lib) {
+    if (Platform.environment['FLUTTER_TEST'] == 'true') return;
+    final missing = <String>{
+      for (final a in lib.artists)
+        if (!a.hasAvatar) a.name,
+    }..removeWhere((n) => n.trim().isEmpty);
+    if (missing.isEmpty) return;
+    void apply(String name, String? url) {
+      if (url == null || !identical(library, lib)) return;
+      final i = lib.artists.indexWhere((a) => a.name == name);
+      if (i < 0) return;
+      final a = lib.artists[i];
+      final updated = List.of(lib.artists);
+      updated[i] = LibraryArtist(
+        id: a.id,
+        name: a.name,
+        cover: url,
+        hasAvatar: true,
+        route: a.route,
+        weight: a.weight,
+      );
+      lib.artists = updated;
+      notifyListeners();
+      unawaited(ArtistPhotos.prefetch([url]));
+    }
+
+    unawaited(
+      ArtistPhotos.fetch(
+        missing,
+        cachePath: p.join(supportDir(), 'artist-photos.json'),
+        onResult: apply,
+      ).catchError((Object _) => <String, String>{}),
+    );
+  }
+
+  /// Artists on the shelf: all artists from the source, or counted from songs and albums; sorted by song count
   /// (album count when there are no songs), descending.
   List<LibraryArtist> _libraryArtists(
     String source,
@@ -3403,7 +3449,7 @@ class AppState extends ChangeNotifier {
         ),
       ...rest,
     ]);
-    lib.artists = _libraryArtists(s.id, lib, const []);
+    _setArtists(s.id, lib, const []);
     notifyListeners();
   }
 
@@ -3427,7 +3473,7 @@ class AppState extends ChangeNotifier {
         ),
       ...rest,
     ]);
-    lib.artists = _libraryArtists(s.id, lib, const []);
+    _setArtists(s.id, lib, const []);
     notifyListeners();
   }
 
