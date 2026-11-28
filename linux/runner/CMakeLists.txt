@@ -23,4 +23,18 @@ add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 
+# Flutter 3.50 exports unversioned _Unwind_* symbols from its engine, which
+# interpose the system libgcc unwinder used by LuaJIT via libmpv. Linking
+# libgcc_s first keeps one unwinder for the whole process. Remove this block
+# once a Flutter stable release includes flutter/flutter#196451.
+include(CheckCXXSourceCompiles)
+set(CMAKE_REQUIRED_FLAGS "-Wl,--push-state,--no-as-needed,-lgcc_s,--pop-state")
+check_cxx_source_compiles("int main() { return 0; }" HAVE_LIBGCC_S)
+unset(CMAKE_REQUIRED_FLAGS)
+if(HAVE_LIBGCC_S)
+  target_link_options(${BINARY_NAME} PRIVATE
+    "LINKER:--push-state,--no-as-needed,-lgcc_s,--pop-state"
+  )
+endif()
+
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
