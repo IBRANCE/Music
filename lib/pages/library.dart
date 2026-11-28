@@ -440,6 +440,7 @@ class _AlbumsBodyState extends State<_AlbumsBody>
       child: LayoutBuilder(
         builder: (context, box) {
           final s = (box.maxHeight / _designH).clamp(0.55, 2.0);
+          final designWidth = box.maxWidth / s;
           return FittedBox(
             fit: BoxFit.contain,
             alignment: Alignment.topLeft,
@@ -497,11 +498,24 @@ class _AlbumsBodyState extends State<_AlbumsBody>
                                   final pos = _anim.value;
                                   final still =
                                       _drag == null && !_anim.isAnimating;
+                                  final spines = [
+                                    for (final a in list) a.spine,
+                                  ];
+                                  final (first, last) = _visibleShelfRange(
+                                    spines,
+                                    pos,
+                                    designWidth,
+                                  );
                                   return ClipRect(
                                     child: CustomMultiChildLayout(
-                                      delegate: _CenterShelf(n: n, pos: pos),
+                                      delegate: _CenterShelf(
+                                        spines: spines,
+                                        pos: pos,
+                                        first: first,
+                                        last: last,
+                                      ),
                                       children: [
-                                        for (var i = 0; i < n; i++)
+                                        for (var i = first; i <= last; i++)
                                           LayoutId(
                                             id: i,
                                             child: FadeIn(
@@ -646,44 +660,103 @@ class _AlbumsBodyState extends State<_AlbumsBody>
 /// Like the front cover in Coverflow turning to the side, it depends only on the distance from the current position.
 double _shelfOpen(int i, double pos) => (1 - (i - pos).abs()).clamp(0.0, 1.0);
 
+/// Geometry of the shelf at a continuous position, computed without building
+/// any card widgets. Width includes the horizontal margin of [_ShelfItem].
+class _ShelfMetrics {
+  const _ShelfMetrics(this.widths, this.centers, this.anchor);
+  final List<double> widths;
+  final List<double> centers;
+  final double anchor;
+}
+
+_ShelfMetrics _shelfMetrics(List<double> spines, double pos) {
+  final n = spines.length;
+  final widths = List<double>.filled(n, 0);
+  final centers = List<double>.filled(n, 0);
+  var x = 0.0;
+  for (var i = 0; i < n; i++) {
+    final open = _shelfOpen(i, pos);
+    final w = spines[i] + (420 - spines[i]) * open + 16 * open;
+    widths[i] = w;
+    centers[i] = x + w / 2;
+    x += w + 4;
+  }
+  final double anchor;
+  if (n == 1) {
+    anchor = centers[0] + pos * 48;
+  } else {
+    final lo = pos.floor().clamp(0, n - 2);
+    anchor = centers[lo] + (centers[lo + 1] - centers[lo]) * (pos - lo);
+  }
+  return _ShelfMetrics(widths, centers, anchor);
+}
+
+/// Only build records whose card intersects the viewport (plus a small
+/// margin). Without this, every album is rebuilt and laid out on every frame
+/// of the shelf animation, which is very expensive for large libraries.
+(int, int) _visibleShelfRange(
+  List<double> spines,
+  double pos,
+  double viewportWidth,
+) {
+  final n = spines.length;
+  if (n == 0) return (0, -1);
+  final m = _shelfMetrics(spines, pos);
+  final shift = viewportWidth / 2 - m.anchor;
+  const margin = 80.0;
+  var first = n, last = -1;
+  for (var i = 0; i < n; i++) {
+    final left = shift + m.centers[i] - m.widths[i] / 2;
+    final right = left + m.widths[i];
+    if (right >= -margin && left <= viewportWidth + margin) {
+      if (i < first) first = i;
+      if (i > last) last = i;
+    }
+  }
+  return (first, last);
+}
+
 /// Shelf layout: spines laid out left to right (spacing 4), shifted so the "current position" lands in the center.
 /// [pos] can be fractional, interpolating between neighbouring centers; each width is also a function of pos,
 /// so the same pos always gives the same layout, and dragging, resting and animating never jitter.
 class _CenterShelf extends MultiChildLayoutDelegate {
-  _CenterShelf({required this.n, required this.pos});
-  final int n;
+  _CenterShelf({
+    required this.spines,
+    required this.pos,
+    required this.first,
+    required this.last,
+  });
+  final List<double> spines;
   final double pos;
+  final int first;
+  final int last;
 
   @override
   void performLayout(Size size) {
-    final sizes = <Size>[];
-    for (var i = 0; i < n; i++) {
-      sizes.add(layoutChild(i, BoxConstraints.loose(size)));
-    }
-    final centers = <double>[];
+    final n = spines.length;
+    if (n == 0 || first > last) return;
+    final m = _shelfMetrics(spines, pos);
+    final shift = size.width / 2 - m.anchor;
     var x = 0.0;
-    for (final sz in sizes) {
-      centers.add(x + sz.width / 2);
-      x += sz.width + 4;
+    for (var i = 0; i < first && i < n; i++) {
+      x += m.widths[i] + 4;
     }
-    // Allow dragging a little past both ends (rubber band), extrapolating from the outermost slot
-    final double anchor;
-    if (n == 1) {
-      anchor = centers[0] + pos * 48;
-    } else {
-      final lo = pos.floor().clamp(0, n - 2);
-      anchor = centers[lo] + (centers[lo + 1] - centers[lo]) * (pos - lo);
-    }
-    final shift = size.width / 2 - anchor;
-    x = 0;
-    for (var i = 0; i < n; i++) {
-      positionChild(i, Offset(shift + x, size.height - sizes[i].height));
-      x += sizes[i].width + 4;
+    for (var i = first; i <= last && i < n; i++) {
+      final sz = layoutChild(
+        i,
+        BoxConstraints.loose(Size(m.widths[i], size.height)),
+      );
+      positionChild(i, Offset(shift + x, size.height - sz.height));
+      x += m.widths[i] + 4;
     }
   }
 
   @override
-  bool shouldRelayout(_CenterShelf old) => old.n != n || old.pos != pos;
+  bool shouldRelayout(_CenterShelf old) =>
+      old.pos != pos ||
+      old.first != first ||
+      old.last != last ||
+      !listEquals(old.spines, spines);
 }
 
 class _ShelfItem extends StatelessWidget {
