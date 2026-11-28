@@ -1654,7 +1654,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String pluginErrMinAppVersion(String required, String current) {
-    return 'Requiere YesPlayMusic $required o superior (actual: $current)';
+    return 'Requiere Music $required o superior (actual: $current)';
   }
 
   @override
@@ -1749,7 +1749,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String pluginErrMinVersionSimple(String name, String version) {
-    return '$name requiere YesPlayMusic $version o superior';
+    return '$name requiere Music $version o superior';
   }
 
   @override

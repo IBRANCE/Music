@@ -993,7 +993,7 @@
       "id": { "type": "String" }
     }
   },
-  "pluginErrMinAppVersion": "需要 YesPlayMusic {required} 或更新的版本，当前是 {current}",
+  "pluginErrMinAppVersion": "需要 Music {required} 或更新的版本，当前是 {current}",
   "@pluginErrMinAppVersion": {
     "placeholders": {
       "required": { "type": "String" },
@@ -1081,7 +1081,7 @@
       "dir": { "type": "String" }
     }
   },
-  "pluginErrMinVersionSimple": "{name} 需要 YesPlayMusic {version} 或更新的版本",
+  "pluginErrMinVersionSimple": "{name} 需要 Music {version} 或更新的版本",
   "@pluginErrMinVersionSimple": {
     "placeholders": {
       "name": { "type": "String" },

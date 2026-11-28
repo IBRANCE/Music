@@ -90,7 +90,7 @@ static void my_application_activate(GApplication* application) {
   // gtk_header_bar_set_show_close_button(header_bar, TRUE);
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
-  gtk_window_set_title(window, "YesPlayMusic");
+  gtk_window_set_title(window, "Music");
   // 打包时图标装在 <可执行文件目录>/data/yesplaymusic.png；装进系统的话用主题图标
   g_autofree gchar* exe = g_file_read_link("/proc/self/exe", nullptr);
   g_autofree gchar* dir = exe ? g_path_get_dirname(exe) : nullptr;
