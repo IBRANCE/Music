@@ -403,7 +403,7 @@ class PluginRuntime {
   File _file(Map<String, Object?> a) {
     final name = '${a['name'] ?? ''}';
     final parts = name.split(RegExp(r'[/\\]'));
-    // No colons: a drive-relative path like C:x escapes the directory on Windows.
+    // No colons: a drive-relative path like C:x must not escape the directory.
     if (name.isEmpty ||
         name.contains(':') ||
         p.isAbsolute(name) ||
@@ -475,8 +475,6 @@ class PluginRuntime {
     }
     final (cmd, args) = Platform.isMacOS
         ? ('open', [url])
-        : Platform.isWindows
-        ? ('rundll32', ['url.dll,FileProtocolHandler', url])
         : ('xdg-open', [url]);
     // A failure to open (e.g. no xdg-open on Linux) must not become an uncaught exception in the isolate.
     Process.start(

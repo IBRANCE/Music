@@ -1,4 +1,4 @@
-# 推送 v* 标签时构建三个平台的安装包，生成 Sparkle / WinSparkle 的 appcast，
+# 推送 v* 标签时构建 macOS 与 Omarchy（Arch Linux）的安装包，生成 Sparkle 的 appcast，
 # 创建一个草稿 Release。检查无误后在 GitHub 上点 Publish，应用才会收到更新。
 #
 # 需要的 Secrets / Variables 见 docs/releasing.md。没配签名的话照样出包，只是不签名、
@@ -147,7 +147,7 @@ jobs:
           printf '%s' "$SPARKLE_PRIVATE_KEY" > "$RUNNER_TEMP/sparkle.key"
           SIG=$(macos/Pods/Sparkle/bin/sign_update --ed-key-file "$RUNNER_TEMP/sparkle.key" "$ZIP" | sed -E 's/.*(sparkle:edSignature="[^"]+").*/\1/')
           rm "$RUNNER_TEMP/sparkle.key"
-          python3 scripts/release/appcast.py --os macos --version "$VERSION" --build "$BUILD" \
+          python3 scripts/release/appcast.py --version "$VERSION" --build "$BUILD" \
             --url "https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$ZIP")" \
             --length "$(stat -f%z "$ZIP")" --signature "$SIG" --min-os 12.0 \
             --notes "https://github.com/${{ github.repository }}/releases/tag/$TAG" > "dist/appcast-macos${MACOS_SUFFIX}.xml"
@@ -161,66 +161,9 @@ jobs:
           name: macos-${{ matrix.arch }}
           path: dist/*
 
-  windows:
-    needs: version
-    runs-on: windows-2022
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-      BUILD: ${{ needs.version.outputs.build }}
-      WINDOWS_DSA_PUBLIC_KEY: ${{ vars.WINDOWS_DSA_PUBLIC_KEY }}
-      WINDOWS_DSA_PRIVATE_KEY: ${{ secrets.WINDOWS_DSA_PRIVATE_KEY }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-
-      - name: Enable WinSparkle
-        id: sparkle
-        if: env.WINDOWS_DSA_PUBLIC_KEY != '' && env.WINDOWS_DSA_PRIVATE_KEY != ''
-        run: |
-          printf '%s\n' "$WINDOWS_DSA_PUBLIC_KEY" > dsa_pub.pem
-          printf '\nDSAPub DSAPEM "../../dsa_pub.pem"\n' >> windows/runner/Runner.rc
-          echo "define=--dart-define=MUSIC_SPARKLE=true" >> "$GITHUB_OUTPUT"
-
-      - name: Build
-        run: flutter build windows --release --build-name "$VERSION" --build-number "$BUILD" ${{ steps.sparkle.outputs.define }}
-
-      - name: Package
-        run: |
-          mkdir -p dist
-          REL="$(cygpath -w "$PWD/build/windows/x64/runner/Release")"
-          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
-          [ -x "$ISCC" ] || choco install innosetup --no-progress -y
-          "$ISCC" "//DAppVersion=$VERSION" "//DSourceDir=$REL" windows/packaging/installer.iss
-          (cd build/windows/x64/runner/Release && 7z a -tzip "$GITHUB_WORKSPACE/dist/Music-$VERSION-windows-x64-portable.zip" .)
-
-      - name: Appcast
-        if: steps.sparkle.outcome == 'success'
-        run: |
-          EXE="dist/Music-$VERSION-windows-x64-setup.exe"
-          printf '%s\n' "$WINDOWS_DSA_PRIVATE_KEY" > "$RUNNER_TEMP/dsa_priv.pem"
-          # WinSparkle 的 DSA 签名：对文件的 SHA-1 再做 DSA(SHA-1) 签名
-          SIG=$(openssl dgst -sha1 -binary < "$EXE" | openssl dgst -sha1 -sign "$RUNNER_TEMP/dsa_priv.pem" | openssl enc -base64 -A)
-          rm "$RUNNER_TEMP/dsa_priv.pem"
-          python scripts/release/appcast.py --os windows --version "$VERSION" --build "$VERSION+$BUILD" \
-            --url "https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$EXE")" \
-            --length "$(stat -c%s "$EXE")" --signature "sparkle:dsaSignature=\"$SIG\"" \
-            --notes "https://github.com/${{ github.repository }}/releases/tag/$TAG" > dist/appcast-windows.xml
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows
-          path: dist/*
-
   linux:
+    # Ubuntu runners build the generic Linux bundle; the supported target is Omarchy,
+    # where libmpv comes from the mpv package at runtime.
     needs: version
     strategy:
       matrix:
@@ -268,7 +211,7 @@ jobs:
           path: dist/*
 
   release:
-    needs: [version, macos, windows, linux]
+    needs: [version, macos, linux]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -295,8 +238,8 @@ jobs:
 
           - macOS：Apple Silicon 下载 `-macos.dmg`，Intel 下载 `-macos-x64.dmg`；分别构建，不提供通用包。
             For macOS, download `-macos.dmg` for Apple Silicon or `-macos-x64.dmg` for Intel.
-          - Windows：下载 `-setup.exe` 安装，或 `-portable.zip` 解压即用。
-          - Linux：按架构下载 `-linux-x64.tar.gz` 或 `-linux-arm64.tar.gz`，需要系统装有 libmpv（Debian / Ubuntu：`sudo apt install libmpv2`，较旧的系统是 `libmpv1`）。
+          - Omarchy（Arch Linux）：按架构下载 `-linux-x64.tar.gz` 或 `-linux-arm64.tar.gz`，需要系统装有 libmpv（`sudo pacman -S mpv`）。
+            For Omarchy (Arch Linux), download `-linux-x64.tar.gz` or `-linux-arm64.tar.gz`; libmpv is required (`sudo pacman -S mpv`).
           EOF
       - name: Update notice for 0.4.x (Electron) users
         # 旧版用 electron-updater 读 releases/latest 里的 latest*.yml，发现新版本就弹窗跳到 Releases 页。

@@ -15,7 +15,7 @@ English | [简体中文](releasing.zh-CN.md)
    git push origin main v3.0.1
    ```
 
-4. The GitHub Actions Release workflow builds packages for macOS (Apple Silicon arm64 and Intel x64), Windows (x64) and Linux (x64 and arm64), then creates a **draft** release. Download and install the packages to check them, then click **Publish release**. Once published and marked latest, apps built with Sparkle or WinSparkle get updates from `releases/latest/download/appcast-*.xml`; other builds show new versions in Settings → About. Apple Silicon keeps `appcast-macos.xml`; Intel uses `appcast-macos-x64.xml`. Each feed points to the ZIP for its architecture.
+4. The GitHub Actions Release workflow builds packages for macOS (Apple Silicon arm64 and Intel x64) and Linux for Omarchy (x64 and arm64), then creates a **draft** release. Download and install the packages to check them, then click **Publish release**. Once published and marked latest, apps built with Sparkle get updates from `releases/latest/download/appcast-*.xml`; other builds show new versions in Settings → About. Apple Silicon keeps `appcast-macos.xml`; Intel uses `appcast-macos-x64.xml`. Each feed points to the ZIP for its architecture.
 
    The website's download page reads the assets from GitHub's latest stable release. You don't need to redeploy the site for each release.
 
@@ -49,8 +49,6 @@ Update packages are signed with separate keys, unrelated to the Apple certificat
 | --- | --- | --- |
 | `SPARKLE_PUBLIC_KEY` | Variable | macOS (Sparkle) EdDSA public key |
 | `SPARKLE_PRIVATE_KEY` | Secret | Matching private key |
-| `WINDOWS_DSA_PUBLIC_KEY` | Variable | Windows (WinSparkle) DSA public key, full PEM |
-| `WINDOWS_DSA_PRIVATE_KEY` | Secret | Matching private key, full PEM |
 
 Generate the keys on a Mac, after running `flutter build macos` once so CocoaPods installs Sparkle:
 
@@ -58,13 +56,9 @@ Generate the keys on a Mac, after running `flutter build macos` once so CocoaPod
 # Sparkle: the private key is stored in the login keychain; -x exports it to a file
 macos/Pods/Sparkle/bin/generate_keys            # prints the public key → SPARKLE_PUBLIC_KEY
 macos/Pods/Sparkle/bin/generate_keys -x sparkle_private.key   # file contents → SPARKLE_PRIVATE_KEY
-
-# WinSparkle: DSA keys
-openssl dsaparam -genkey 2048 -out dsa_priv.pem  # file contents → WINDOWS_DSA_PRIVATE_KEY
-openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # file contents → WINDOWS_DSA_PUBLIC_KEY
 ```
 
-Once configured, release builds use `--dart-define=MUSIC_SPARKLE=true`. Sparkle and WinSparkle check daily on macOS and Windows. Source builds and Linux builds show the newest GitHub version in Settings → About.
+Once configured, release builds use `--dart-define=MUSIC_SPARKLE=true`. Sparkle checks daily on macOS. Source builds and Linux builds show the newest GitHub version in Settings → About.
 
 ### Website
 
@@ -75,11 +69,10 @@ The landing page in `landing/` is built and tested by CI but not deployed: this 
 ```sh
 scripts/build-macos.sh arm64      # build/macos/packages/arm64/Music.app
 scripts/build-macos.sh x64        # build/macos/packages/x64/Music.app
-flutter build windows --release   # build\windows\x64\runner\Release\
 flutter build linux --release     # build/linux/x64/release/bundle/ (build/linux/arm64/... on arm64 machines)
 ```
 
-Linux builds require: `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev`. On Linux arm64, install Flutter from its Git tag as in [CI](../.github/workflows/ci.yml).
+Linux (Omarchy) builds require: `sudo pacman -S --needed clang cmake ninja pkgconf gtk3 mpv xz`. The packages keep the `linux` name (`-linux-x64.tar.gz`, `-linux-arm64.tar.gz`). On Linux arm64, install Flutter from its Git tag as in [CI](../.github/workflows/ci.yml).
 
 The macOS architectures are built separately, not as a universal package. The script forwards Flutter build arguments, for example `scripts/build-macos.sh x64 --build-name 3.0.1 --build-number 30001`. It checks that the executable contains only the requested architecture and that the bundled native libraries support it before copying the app to a separate directory. Running `flutter build macos --release` directly defaults to the current Mac's architecture.
 

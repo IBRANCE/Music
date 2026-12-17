@@ -27,7 +27,7 @@ This project is not affiliated with or endorsed by the upstream author; see
 | --- | --- | --- |
 | [Flutter](https://flutter.dev) engine and framework | UI | BSD 3-Clause |
 | [media_kit](https://github.com/media-kit/media-kit) | Audio playback | MIT |
-| [libmpv](https://mpv.io) (shipped by `media_kit_libs_*` on macOS and Windows; system library on Linux) | Audio decoding and output | LGPL-2.1-or-later |
+| [libmpv](https://mpv.io) (shipped by `media_kit_libs_*` on macOS; system library on Linux) | Audio decoding and output | LGPL-2.1-or-later |
 | [FFmpeg](https://ffmpeg.org) (used by libmpv) | Audio decoding | LGPL-2.1-or-later |
 | [pointycastle](https://pub.dev/packages/pointycastle) | Cryptography for plugins | MIT |
 | [flutter_svg](https://pub.dev/packages/flutter_svg) | Icons | MIT |
@@ -35,7 +35,6 @@ This project is not affiliated with or endorsed by the upstream author; see
 | [audio_metadata_reader](https://pub.dev/packages/audio_metadata_reader) | Reading tags of local music | MIT |
 | [auto_updater](https://pub.dev/packages/auto_updater) | Automatic updates | MIT |
 | [Sparkle](https://sparkle-project.org) (macOS) | Automatic updates | MIT |
-| [WinSparkle](https://winsparkle.org) (Windows) | Automatic updates | MIT |
 
 The full dependency list with exact versions is in [pubspec.lock](pubspec.lock).
 

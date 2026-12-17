@@ -196,7 +196,7 @@ class Analytics extends ChangeNotifier {
     return m?.group(1)?.toLowerCase() ?? 'unknown';
   }
 
-  /// Normalizes [Platform.operatingSystemVersion] into a coarse OS major version (e.g. `macos 15`, `windows 11`, `linux 6.8`).
+  /// Normalizes [Platform.operatingSystemVersion] into a coarse OS major version (e.g. `macos 15`, `linux 6.8`).
   @visibleForTesting
   static String normalizeOsVersion(String os, String rawVersion) {
     final lowerOs = os.toLowerCase();
@@ -204,20 +204,6 @@ class Analytics extends ChangeNotifier {
       case 'macos':
         final m = RegExp(r'Version\s+(\d+)').firstMatch(rawVersion);
         return m != null ? 'macos ${m.group(1)}' : 'macos';
-      case 'windows':
-        final build = RegExp(r'Build\s+(\d+)').firstMatch(rawVersion);
-        if (build != null) {
-          final n = int.tryParse(build.group(1)!) ?? 0;
-          if (n >= 22000) return 'windows 11';
-          if (n >= 10240) return 'windows 10';
-        }
-        final ver = RegExp(r'\b(\d+\.\d+)\b').firstMatch(rawVersion);
-        if (ver != null) {
-          return ver.group(1) == '10.0'
-              ? 'windows 10'
-              : 'windows ${ver.group(1)}';
-        }
-        return 'windows';
       case 'linux':
         final m = RegExp(r'Linux\s+(\d+\.\d+)').firstMatch(rawVersion);
         return m != null ? 'linux ${m.group(1)}' : 'linux';
@@ -346,7 +332,6 @@ class Analytics extends ChangeNotifier {
   /// Browser-like User-Agent matching the host OS so GA4 accepts the hit and populates OS dimensions.
   static String _userAgent() => switch (Platform.operatingSystem) {
     'macos' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    'windows' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     _ => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   };
 

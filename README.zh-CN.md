@@ -4,7 +4,7 @@
 
 **高颜值的桌面音乐播放器，音乐源由插件提供**
 
-macOS · Windows · Linux
+macOS · Omarchy（Arch Linux）
 
 [![Release](https://img.shields.io/github/v/release/IBRANCE/Music?style=flat-square&color=D6B0FA)](https://github.com/IBRANCE/Music/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/IBRANCE/Music/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/IBRANCE/Music/actions/workflows/ci.yml)
@@ -33,12 +33,11 @@ Music 是用 Flutter 从头重写的桌面音乐播放器，延续上游项目 Y
 | ----------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
 | macOS 12+（Apple Silicon） | `Music-<版本>-macos.dmg` | M 系列芯片 |
 | macOS 12+（Intel） | `Music-<版本>-macos-x64.dmg` | 3.0.0 未提供 |
-| Windows 10/11 x64 | `Music-<版本>-windows-x64-setup.exe` 或 `Music-<版本>-windows-x64-portable.zip` | 安装包没有代码签名，SmartScreen 提示时点「更多信息 → 仍要运行」 |
-| Linux x64 / arm64 | `Music-<版本>-linux-x64.tar.gz` 或 `Music-<版本>-linux-arm64.tar.gz` | 需要系统装有 libmpv：`sudo apt install libmpv2`（较旧的发行版是 `libmpv1`） |
+| Omarchy（Arch Linux）x64 / arm64 | `Music-<版本>-linux-x64.tar.gz` 或 `Music-<版本>-linux-arm64.tar.gz` | 需要系统装有 `mpv` 提供的 libmpv：`sudo pacman -S --needed mpv` |
 
 3.0.0 没有 Intel Mac 或 Linux arm64 安装包；`main` 分支的发布工作流已支持这两种架构。
 
-macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和未启用这两种更新器的自行构建版本会在 设置 → 关于 里提示新版本。
+macOS 正式版用 Sparkle 更新；Omarchy 和未启用更新器的自行构建版本会在 设置 → 关于 里提示 GitHub 上的新版本。
 
 ## 功能
 
@@ -139,15 +138,14 @@ macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和�
 git clone https://github.com/IBRANCE/Music.git
 cd Music
 flutter pub get
-flutter run -d macos      # 或 windows / linux
+flutter run -d macos      # 或 linux
 flutter test
 ```
 
 各平台额外需要：
 
 - **macOS**：Xcode 和 CocoaPods。按架构出包请参照[发布流程](docs/releasing.zh-CN.md#本地出包)。
-- **Windows**：Visual Studio 2022，勾选「使用 C++ 的桌面开发」
-- **Linux**：`sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev`
+- **Omarchy（Arch Linux）**：`sudo pacman -S --needed clang cmake ninja pkgconf gtk3 mpv xz`（`mpv` 提供 libmpv，`xz` 提供 liblzma，`pkgconf` 提供 pkg-config）。
 
 Linux arm64 上请参照 [CI](.github/workflows/ci.yml) 从 Git 标签安装 Flutter。
 

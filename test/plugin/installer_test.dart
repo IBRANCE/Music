@@ -264,7 +264,7 @@ void main() {
         FileSystemEntity.typeSync(p.join(dir, 'key.txt')),
         FileSystemEntityType.notFound,
       );
-    }, skip: Platform.isWindows ? 'creating symlinks needs privileges' : false);
+    });
 
     test('文件夹里缺入口文件时报错', () async {
       final src = Directory(p.join(tmp.path, 'src2'))..createSync();

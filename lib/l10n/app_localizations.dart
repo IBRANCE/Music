@@ -243,24 +243,6 @@ abstract class AppLocalizations {
   /// **'关闭'**
   String get actionClose;
 
-  /// Windows title bar button
-  ///
-  /// In zh, this message translates to:
-  /// **'最小化'**
-  String get windowMinimize;
-
-  /// Windows title bar button
-  ///
-  /// In zh, this message translates to:
-  /// **'最大化'**
-  String get windowMaximize;
-
-  /// Windows title bar button, shown instead of Maximize when the window is maximized
-  ///
-  /// In zh, this message translates to:
-  /// **'向下还原'**
-  String get windowRestore;
-
   /// No description provided for @actionCancel.
   ///
   /// In zh, this message translates to:
@@ -945,23 +927,11 @@ abstract class AppLocalizations {
   /// **'迷你播放器始终显示歌词'**
   String get settingsMiniLyric;
 
-  /// Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)
+  /// Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Linux: the window is minimized)
   ///
   /// In zh, this message translates to:
   /// **'关闭窗口后继续在后台运行'**
   String get settingsKeepRunning;
-
-  /// Windows tray icon menu item that brings the hidden window back
-  ///
-  /// In zh, this message translates to:
-  /// **'显示窗口'**
-  String get trayShowWindow;
-
-  /// Windows tray icon menu item that quits the app
-  ///
-  /// In zh, this message translates to:
-  /// **'退出'**
-  String get trayQuit;
 
   /// No description provided for @settingsDynamicIsland.
   ///

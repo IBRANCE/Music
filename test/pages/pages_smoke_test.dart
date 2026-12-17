@@ -101,7 +101,7 @@ void main() {
   });
   tearDown(() => app.dispose());
 
-  /// The default is the smallest window the app allows (1280×800 on both macOS and Windows).
+  /// The default is the smallest window the app allows (1280×800 on both macOS and Linux).
   Future<void> boot(
     WidgetTester t, {
     double width = 1280,
@@ -184,9 +184,7 @@ void main() {
       if (label == '快捷键') {
         expect(
           find.text('媒体键'),
-          Platform.isMacOS || Platform.isWindows
-              ? findsOneWidget
-              : findsNothing,
+          Platform.isMacOS ? findsOneWidget : findsNothing,
         );
       }
     }

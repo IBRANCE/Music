@@ -10,8 +10,6 @@ export const upstream = 'https://github.com/qier222/YesPlayMusic';
 const suffixes = {
   mac: '-macos.dmg',
   macIntel: '-macos-x64.dmg',
-  winSetup: '-windows-x64-setup.exe',
-  winPortable: '-windows-x64-portable.zip',
   linuxX64: '-linux-x64.tar.gz',
   linuxArm64: '-linux-arm64.tar.gz',
 };

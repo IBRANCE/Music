@@ -23,9 +23,6 @@
   "actionMore": "その他",
   "actionBack": "戻る",
   "actionClose": "閉じる",
-  "windowMinimize": "最小化",
-  "windowMaximize": "最大化",
-  "windowRestore": "元に戻す (縮小)",
   "actionCancel": "キャンセル",
   "actionConfirm": "OK",
   "actionClear": "消去",
@@ -148,8 +145,6 @@
   "langSystem": "システムに従う",
   "settingsMiniLyric": "ミニプレイヤーに常に歌詞を表示",
   "settingsKeepRunning": "ウィンドウを閉じてもバックグラウンドで実行",
-  "trayShowWindow": "ウィンドウを表示",
-  "trayQuit": "終了",
   "settingsDynamicIsland": "ダイナミックアイランド",
   "settingsDynamicIslandHint": "画面上部のノッチ周りに再生中の曲を表示。マウスを重ねると操作パネルが開きます",
 

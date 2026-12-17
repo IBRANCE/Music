@@ -57,8 +57,8 @@ class PluginManifest {
   static final _id = RegExp(r'^[a-z0-9][a-z0-9._-]{0,63}$');
 
   /// A relative path inside the plugin directory: not absolute, no drive letter, no segment is `..`.
-  /// Both `/` and `\` count as separators, otherwise `..\x` on macOS would escape the plugin directory
-  /// on Windows (or once the installer converts it to `/`).
+  /// Both `/` and `\` count as separators, because manifests are written on other systems too
+  /// and `..\x` must not slip through.
   static bool _safeRelative(String path) {
     final unified = path.replaceAll(r'\', '/');
     if (unified.startsWith('/') || p.isAbsolute(path)) return false;

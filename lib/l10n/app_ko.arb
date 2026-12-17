@@ -23,9 +23,6 @@
   "actionMore": "더 보기",
   "actionBack": "뒤로",
   "actionClose": "닫기",
-  "windowMinimize": "최소화",
-  "windowMaximize": "최대화",
-  "windowRestore": "이전 크기로 복원",
   "actionCancel": "취소",
   "actionConfirm": "확인",
   "actionClear": "지우기",
@@ -148,8 +145,6 @@
   "langSystem": "시스템 설정 따르기",
   "settingsMiniLyric": "미니 플레이어에 항상 가사 표시",
   "settingsKeepRunning": "창을 닫아도 백그라운드에서 계속 실행",
-  "trayShowWindow": "창 표시",
-  "trayQuit": "종료",
   "settingsDynamicIsland": "다이내믹 아일랜드",
   "settingsDynamicIslandHint": "화면 상단 노치 주변에 재생 중인 곡을 표시하고, 마우스를 올리면 컨트롤이 펼쳐집니다",
 

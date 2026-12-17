@@ -17,7 +17,7 @@ Music is a community fork of YesPlayMusic 3.0 by qier222, licensed under GPL-3.0
 
 中文简介：${zh.description}本身不内置在线音乐服务，在线曲库、歌单、歌词等都由插件提供；内置 MCP 服务，AI 助手可以搜索、播放、管理播放队列和歌单。
 
-- Platforms: macOS 12+ (Apple Silicon / Intel), Windows 10 / 11 (x64), Linux (x64 / arm64, needs libmpv: \`sudo apt install libmpv2\`); Intel Mac and Linux arm64 packages are not available in 3.0.0.
+- Platforms: macOS 12+ (Apple Silicon / Intel) and Omarchy / Arch Linux (x64 / arm64, needs libmpv: \`sudo pacman -S mpv\`)
 - Sources: local files; Jellyfin, Plex, Emby, Subsonic / Navidrome and more via plugins
 - License: GPL-3.0
 

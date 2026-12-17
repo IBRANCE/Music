@@ -14,8 +14,8 @@ const dirName = 'Music';
 const legacyDirName = 'YesPlayMusic';
 
 /// App data directory (prefs, plugins, caches).
-/// macOS: `~/Library/Application Support/<name>`; Windows: `%APPDATA%\<name>`;
-/// otherwise `$XDG_DATA_HOME/<name>`, defaulting to `~/.local/share/<name>`.
+/// macOS: `~/Library/Application Support/<name>`; otherwise
+/// `$XDG_DATA_HOME/<name>`, defaulting to `~/.local/share/<name>`.
 String appDataDir({
   required String name,
   required String os,
@@ -25,14 +25,13 @@ String appDataDir({
   if (os == 'macos') {
     return p.join(home, 'Library', 'Application Support', name);
   }
-  if (os == 'windows') return p.join(env['APPDATA'] ?? home, name);
   final xdg = env['XDG_DATA_HOME'] ?? '';
   return p.join(xdg.isNotEmpty ? xdg : p.join(home, '.local', 'share'), name);
 }
 
 /// Cache directory (audio and covers).
-/// macOS: `~/Library/Caches/<name>`; Windows: `%LOCALAPPDATA%\<name>\Cache`;
-/// otherwise `$XDG_CACHE_HOME/<name>`, defaulting to `~/.cache/<name>`.
+/// macOS: `~/Library/Caches/<name>`; otherwise `$XDG_CACHE_HOME/<name>`,
+/// defaulting to `~/.cache/<name>`.
 String appCacheDir({
   required String name,
   required String os,
@@ -42,10 +41,6 @@ String appCacheDir({
 }) {
   if (os == 'macos' && home.isNotEmpty) {
     return p.join(home, 'Library', 'Caches', name);
-  }
-  final localAppData = env['LOCALAPPDATA'] ?? '';
-  if (os == 'windows' && localAppData.isNotEmpty) {
-    return p.join(localAppData, name, 'Cache');
   }
   if (os == 'linux' && home.isNotEmpty) {
     final xdg = env['XDG_CACHE_HOME'] ?? '';

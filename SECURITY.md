@@ -34,5 +34,5 @@ Keep in mind:
 ## The app
 
 - When signing and notarization credentials are configured, macOS release packages are signed with Developer ID and notarized by Apple. The app doesn't use App Sandbox so it can read music folders you select and let plugins access their websites.
-- Automatic updates only download from this repository's GitHub Releases. Sparkle on macOS verifies EdDSA signatures; WinSparkle on Windows verifies DSA signatures.
+- Automatic updates only download from this repository's GitHub Releases. Sparkle on macOS verifies EdDSA signatures.
 - This fork ships with usage statistics disabled: it carries no Google Analytics measurement ID, so no statistics are sent. A maintainer may build with their own GA4 measurement ID; such release builds send usage statistics to Google Analytics, including device and UI settings, plugin IDs and versions, page categories, playback sources and MCP tool usage. They don't include songs, accounts, search terms or file paths, and the app uses a randomly generated local ID. Users can turn this off in Settings → About; that toggle doesn't affect Google Analytics on the website.

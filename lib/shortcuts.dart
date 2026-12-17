@@ -7,7 +7,7 @@ import 'l10n/l10n.dart';
 import 'state.dart';
 
 /// Global shortcuts: one table that keyboard handling, the macOS menu bar and the settings page reference all come from.
-/// macOS uses ⌘ / ⌥ / ⇧; Windows uses Ctrl / Alt / Shift instead.
+/// macOS uses ⌘ / ⌥ / ⇧; Linux uses Ctrl / Alt / Shift instead.
 /// While typing, only [AppShortcut.whileTyping] ones (⌘F, Esc) work.
 
 final bool _mac = Platform.isMacOS;
@@ -33,7 +33,7 @@ class AppShortcut {
   final ShortcutGroup group;
   final String Function(AppLocalizations l) label;
 
-  /// Keycaps shown on the settings page (mac notation; [keysFor] converts to text on Windows);
+  /// Keycaps shown on the settings page (mac notation; [keysFor] converts to text on Linux);
   /// `null` is the "to" between keycaps, and `'SPACE'` becomes the localised space name via [keysFor].
   final List<String?> keys;
   final List<SingleActivator> activators;
@@ -50,7 +50,7 @@ class AppShortcut {
   final bool repeatable;
 }
 
-/// Primary modifier: ⌘ on mac, Ctrl on Windows.
+/// Primary modifier: ⌘ on macOS, Ctrl on Linux.
 SingleActivator _cmd(LogicalKeyboardKey k, {bool alt = false}) =>
     SingleActivator(k, meta: _mac, control: !_mac, alt: alt);
 
@@ -252,7 +252,7 @@ const _digits = [
   LogicalKeyboardKey.digit4,
 ];
 
-/// Keycap text for the settings page: Windows replaces the symbols with Ctrl / Alt / Shift.
+/// Keycap text for the settings page: Linux replaces the symbols with Ctrl / Alt / Shift.
 List<String?> keysFor(AppShortcut s, AppLocalizations l) => [
   for (final k in s.keys)
     k == 'SPACE'

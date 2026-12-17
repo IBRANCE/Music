@@ -22,15 +22,14 @@ body:
       options:
         - macOS (Apple Silicon)
         - macOS (Intel)
-        - Windows
-        - Linux
+        - Omarchy (Arch Linux)
     validations:
       required: true
   - type: input
     id: os-version
     attributes:
       label: 系统版本 / OS version
-      placeholder: "macOS 15.2 / Windows 11 24H2 / Ubuntu 24.04"
+      placeholder: "macOS 15.2 / Omarchy (Arch Linux)"
     validations:
       required: true
   - type: input

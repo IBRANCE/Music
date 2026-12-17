@@ -13,7 +13,6 @@ analyzer:
   exclude:
     - build/**
     - macos/**
-    - windows/**
     - linux/**
     - lib/l10n/app_localizations*.dart
 

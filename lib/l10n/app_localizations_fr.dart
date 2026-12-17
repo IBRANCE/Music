@@ -76,15 +76,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionClose => 'Fermer';
 
   @override
-  String get windowMinimize => 'Réduire';
-
-  @override
-  String get windowMaximize => 'Agrandir';
-
-  @override
-  String get windowRestore => 'Niveau inférieur';
-
-  @override
   String get actionCancel => 'Annuler';
 
   @override
@@ -437,12 +428,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsKeepRunning =>
       'Continuer en arrière-plan après la fermeture';
-
-  @override
-  String get trayShowWindow => 'Afficher la fenêtre';
-
-  @override
-  String get trayQuit => 'Quitter';
 
   @override
   String get settingsDynamicIsland => 'Île dynamique';

@@ -29,7 +29,7 @@ export function last() { return host.storage.get("k"); }
 void main() {
   test('names and permissions', () {
     expect(ipcNameValid('discord-ipc-0'), isTrue);
-    expect(ipcNameValid('snap.discord/discord-ipc-0'), !Platform.isWindows);
+    expect(ipcNameValid('snap.discord/discord-ipc-0'), isTrue);
     expect(ipcNameValid('../x'), isFalse);
     expect(ipcNameValid('a/../b'), isFalse);
     expect(ipcNameValid('/tmp/x'), isFalse);
@@ -97,5 +97,5 @@ void main() {
     });
     await s.playback(null, playing: false, positionMs: 0);
     expect((await s.invoke('last') as Map)['track'], isNull);
-  }, skip: Platform.isWindows ? 'Unix 套接字' : false);
+  });
 }

@@ -15,7 +15,7 @@
    git push origin main v3.0.1
    ```
 
-4. GitHub Actions 的 Release 工作流会为 macOS（Apple Silicon arm64、Intel x64）、Windows（x64）和 Linux（x64、arm64）构建安装包，创建一个**草稿** Release。下载装一下确认没问题，然后在 GitHub 上点 **Publish release**。发布并设为最新版本后，启用了 Sparkle / WinSparkle 的应用才能从 `releases/latest/download/appcast-*.xml` 收到更新；其他构建在 设置 → 关于 里提示新版本。Apple Silicon 保留 `appcast-macos.xml`，Intel 使用 `appcast-macos-x64.xml`，两者分别指向对应架构的 ZIP。
+4. GitHub Actions 的 Release 工作流会为 macOS（Apple Silicon arm64、Intel x64）和供 Omarchy 使用的 Linux（x64、arm64）构建安装包，创建一个**草稿** Release。下载装一下确认没问题，然后在 GitHub 上点 **Publish release**。发布并设为最新版本后，启用了 Sparkle 的应用才能从 `releases/latest/download/appcast-*.xml` 收到更新；其他构建在 设置 → 关于 里提示新版本。Apple Silicon 保留 `appcast-macos.xml`，Intel 使用 `appcast-macos-x64.xml`，两者分别指向对应架构的 ZIP。
 
    官网下载页会读取 GitHub 最新正式版的安装包，不用为每次发版重新部署网站。
 
@@ -49,8 +49,6 @@
 | --- | --- | --- |
 | `SPARKLE_PUBLIC_KEY` | Variable | macOS（Sparkle）EdDSA 公钥 |
 | `SPARKLE_PRIVATE_KEY` | Secret | 对应的私钥 |
-| `WINDOWS_DSA_PUBLIC_KEY` | Variable | Windows（WinSparkle）DSA 公钥，PEM 全文 |
-| `WINDOWS_DSA_PRIVATE_KEY` | Secret | 对应的私钥，PEM 全文 |
 
 生成方法（在 Mac 上，先 `flutter build macos` 一次，让 CocoaPods 装好 Sparkle）：
 
@@ -58,13 +56,9 @@
 # Sparkle：生成后私钥存在登录钥匙串里，-x 导出到文件
 macos/Pods/Sparkle/bin/generate_keys            # 打印公钥 → SPARKLE_PUBLIC_KEY
 macos/Pods/Sparkle/bin/generate_keys -x sparkle_private.key   # 文件内容 → SPARKLE_PRIVATE_KEY
-
-# WinSparkle：DSA 密钥
-openssl dsaparam -genkey 2048 -out dsa_priv.pem  # 文件内容 → WINDOWS_DSA_PRIVATE_KEY
-openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # 文件内容 → WINDOWS_DSA_PUBLIC_KEY
 ```
 
-配好之后，正式版会带上 `--dart-define=MUSIC_SPARKLE=true`，macOS 和 Windows 上由 Sparkle / WinSparkle 每天检查一次更新。自己编译的版本和 Linux 版本在 设置 → 关于 里检查 GitHub 上的最新版本。
+配好之后，正式版会带上 `--dart-define=MUSIC_SPARKLE=true`，macOS 上由 Sparkle 每天检查一次更新。自己编译的版本和 Linux 版本在 设置 → 关于 里检查 GitHub 上的最新版本。
 
 ### 官网
 
@@ -75,11 +69,10 @@ openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # 文件内容 → WINDOW
 ```sh
 scripts/build-macos.sh arm64      # build/macos/packages/arm64/Music.app
 scripts/build-macos.sh x64        # build/macos/packages/x64/Music.app
-flutter build windows --release   # build\windows\x64\runner\Release\
 flutter build linux --release     # build/linux/x64/release/bundle/（arm64 机器上是 build/linux/arm64/...）
 ```
 
-Linux 构建需要：`clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev`。Linux arm64 上请参照 [CI](../.github/workflows/ci.yml) 从 Git 标签安装 Flutter。
+Linux（Omarchy）构建需要：`sudo pacman -S --needed clang cmake ninja pkgconf gtk3 mpv xz`。安装包沿用 `linux` 命名（`-linux-x64.tar.gz`、`-linux-arm64.tar.gz`）。Linux arm64 上请参照 [CI](../.github/workflows/ci.yml) 从 Git 标签安装 Flutter。
 
 macOS 两种架构分别构建，不生成通用包。脚本可以透传 Flutter 构建参数，例如 `scripts/build-macos.sh x64 --build-name 3.0.1 --build-number 30001`。它会检查主程序仅包含指定架构，内置原生库也支持该架构，然后把应用复制到独立目录。直接运行 `flutter build macos --release` 时默认只构建当前 Mac 的架构。
 

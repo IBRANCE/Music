@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import { fetchLatestRelease, links, type DownloadPackage, type LatestRelease } from '../lib/site';
 
-type Os = 'mac' | 'win' | 'linux';
+type Os = 'mac' | 'omarchy';
 type Texts = {
-  title: string; pickOs: string; pickWin: string; pickLinux: string; pickMac: string; setup: string; portable: string; smartscreen: string; linuxNote: string; close: string; macArm64: string; macIntel: string; latestRelease: string;
+  title: string; pickOs: string; pickLinux: string; pickMac: string; linuxNote: string; close: string; macArm64: string; macIntel: string; latestRelease: string;
   cta: Record<Exclude<DownloadPackage, 'macIntel'>, string>;
   os: Record<Os, string[]>;
 };
@@ -15,8 +15,7 @@ function isArm(): boolean {
 
 function detect(): Os {
   const p = ((navigator as any).userAgentData?.platform || navigator.platform || navigator.userAgent).toLowerCase();
-  if (p.includes('win')) return 'win';
-  if (p.includes('linux') && !p.includes('android')) return 'linux';
+  if (p.includes('linux') && !p.includes('android')) return 'omarchy';
   return 'mac';
 }
 
@@ -27,7 +26,6 @@ function track(event: string, params: Record<string, string>) {
 export default function DownloadModal({ t, lang }: { t: Texts; lang: string }) {
   const [open, setOpen] = useState(false);
   const [os, setOs] = useState<Os>('mac');
-  const [pkg, setPkg] = useState<'winSetup' | 'winPortable'>('winSetup');
   const [arch, setArch] = useState<'linuxX64' | 'linuxArm64'>('linuxX64');
   const [macArch, setMacArch] = useState<'mac' | 'macIntel'>('mac');
   const [release, setRelease] = useState<LatestRelease | null>(null);
@@ -71,7 +69,7 @@ export default function DownloadModal({ t, lang }: { t: Texts; lang: string }) {
   if (!open) return null;
   const urls = release?.downloads;
   const macPackage = !urls?.mac && urls?.macIntel ? 'macIntel' : macArch;
-  const key = os === 'win' ? pkg : os === 'linux' ? arch : macPackage;
+  const key = os === 'omarchy' ? arch : macPackage;
   const url = urls?.[key];
   const file = url?.split('/').pop();
 
@@ -85,7 +83,7 @@ export default function DownloadModal({ t, lang }: { t: Texts; lang: string }) {
         </div>
         <p className="modal-label">{t.pickOs}</p>
         <div className="os-tiles" role="radiogroup" aria-label={t.pickOs}>
-          {(['mac', 'win', 'linux'] as Os[]).map((o) => (
+          {(['mac', 'omarchy'] as Os[]).map((o) => (
             <button key={o} role="radio" aria-checked={os === o} className={`os-tile${os === o ? ' on' : ''}`} onClick={() => setOs(o)}>
               {os === o && <Icon name="check-circle" size={20} className="os-check" />}
               <strong>{t.os[o][0]}</strong>
@@ -93,16 +91,7 @@ export default function DownloadModal({ t, lang }: { t: Texts; lang: string }) {
             </button>
           ))}
         </div>
-        {os === 'win' ? (
-          <>
-            <p className="modal-label">{t.pickWin}</p>
-            <div className="segmented" role="radiogroup" aria-label={t.pickWin}>
-              <button role="radio" aria-checked={pkg === 'winSetup'} className={pkg === 'winSetup' ? 'on' : ''} onClick={() => setPkg('winSetup')}>{t.setup}</button>
-              <button role="radio" aria-checked={pkg === 'winPortable'} className={pkg === 'winPortable' ? 'on' : ''} onClick={() => setPkg('winPortable')}>{t.portable}</button>
-            </div>
-            {pkg === 'winSetup' && <p className="modal-note">{t.smartscreen}</p>}
-          </>
-        ) : os === 'linux' ? (
+        {os === 'omarchy' ? (
           <>
             <p className="modal-label">{t.pickLinux}</p>
             <div className="segmented" role="radiogroup" aria-label={t.pickLinux}>

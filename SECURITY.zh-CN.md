@@ -34,5 +34,5 @@ Music 本身不带任何在线音乐服务，在线音乐源都由单独安装�
 ## 应用本身
 
 - 配置签名和公证凭据后，macOS 发布包会用 Developer ID 签名并经过 Apple 公证。为了读取你选择的任意音乐文件夹、让插件访问各自的网站，应用没有启用 App Sandbox。
-- 自动更新只从本仓库的 GitHub Releases 下载；macOS（Sparkle）用 EdDSA 校验更新包签名，Windows（WinSparkle）用 DSA。
+- 自动更新只从本仓库的 GitHub Releases 下载；macOS（Sparkle）用 EdDSA 校验更新包签名。
 - 这个 fork 默认关闭使用统计：仓库里没有 Google Analytics 的 measurement ID，所以不会发送任何统计。维护者可以用自己的 GA4 measurement ID 构建；这样的 Release 构建会向 Google Analytics 发送使用统计，包括设备和界面设置、插件 ID 和版本、打开的页面类别、播放来源和 MCP 工具使用情况，不包含歌曲、账号、搜索词或文件路径，并用本地生成的随机 ID 统计。用户可以在 设置 → 关于 里关闭；官网的 Google Analytics 与这个开关无关。

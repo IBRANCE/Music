@@ -76,15 +76,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionClose => '닫기';
 
   @override
-  String get windowMinimize => '최소화';
-
-  @override
-  String get windowMaximize => '최대화';
-
-  @override
-  String get windowRestore => '이전 크기로 복원';
-
-  @override
   String get actionCancel => '취소';
 
   @override
@@ -432,12 +423,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsKeepRunning => '창을 닫아도 백그라운드에서 계속 실행';
-
-  @override
-  String get trayShowWindow => '창 표시';
-
-  @override
-  String get trayQuit => '종료';
 
   @override
   String get settingsDynamicIsland => '다이내믹 아일랜드';

@@ -249,7 +249,6 @@ void main() {
       expect(app.unreadableFolders, [music.path]);
       expect(app.lyricLines.single.text, 'Before');
     },
-    skip: Platform.isWindows ? 'needs POSIX permissions' : null,
   );
 
   test(

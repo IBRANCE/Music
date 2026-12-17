@@ -76,15 +76,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionClose => 'Cerrar';
 
   @override
-  String get windowMinimize => 'Minimizar';
-
-  @override
-  String get windowMaximize => 'Maximizar';
-
-  @override
-  String get windowRestore => 'Restaurar';
-
-  @override
   String get actionCancel => 'Cancelar';
 
   @override
@@ -436,12 +427,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsKeepRunning =>
       'Seguir en segundo plano al cerrar la ventana';
-
-  @override
-  String get trayShowWindow => 'Mostrar ventana';
-
-  @override
-  String get trayQuit => 'Salir';
 
   @override
   String get settingsDynamicIsland => 'Isla dinámica';

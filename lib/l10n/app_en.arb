@@ -23,9 +23,6 @@
   "actionMore": "More",
   "actionBack": "Back",
   "actionClose": "Close",
-  "windowMinimize": "Minimize",
-  "windowMaximize": "Maximize",
-  "windowRestore": "Restore Down",
   "actionCancel": "Cancel",
   "actionConfirm": "OK",
   "actionClear": "Clear",
@@ -148,8 +145,6 @@
   "langSystem": "Follow System",
   "settingsMiniLyric": "Always show lyrics in mini player",
   "settingsKeepRunning": "Keep running after closing window",
-  "trayShowWindow": "Show window",
-  "trayQuit": "Quit",
   "settingsDynamicIsland": "Dynamic Island",
   "settingsDynamicIslandHint": "Show what's playing around the notch at the top of the screen; hover to expand the controls",
 

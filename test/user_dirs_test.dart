@@ -18,28 +18,6 @@ void main() {
       );
     });
 
-    test('Windows 放在 %APPDATA% 下', () {
-      expect(
-        appDataDir(
-          name: 'Music',
-          os: 'windows',
-          home: r'C:\Users\ann',
-          env: const {'APPDATA': r'C:\Users\ann\AppData\Roaming'},
-        ),
-        p.join(r'C:\Users\ann\AppData\Roaming', 'Music'),
-      );
-      // APPDATA 缺失时退回 home
-      expect(
-        appDataDir(
-          name: 'Music',
-          os: 'windows',
-          home: r'C:\Users\ann',
-          env: const {},
-        ),
-        p.join(r'C:\Users\ann', 'Music'),
-      );
-    });
-
     test('Linux 优先 XDG_DATA_HOME，否则 ~/.local/share', () {
       expect(
         appDataDir(
@@ -73,30 +51,6 @@ void main() {
           temp: '/tmp',
         ),
         p.join('/Users/ann', 'Library', 'Caches', 'Music'),
-      );
-    });
-
-    test('Windows 放在 %LOCALAPPDATA%/<name>/Cache 下', () {
-      expect(
-        appCacheDir(
-          name: 'Music',
-          os: 'windows',
-          home: r'C:\Users\ann',
-          env: const {'LOCALAPPDATA': r'C:\Users\ann\AppData\Local'},
-          temp: r'C:\Temp',
-        ),
-        p.join(r'C:\Users\ann\AppData\Local', 'Music', 'Cache'),
-      );
-      // LOCALAPPDATA 缺失时退回临时目录
-      expect(
-        appCacheDir(
-          name: 'Music',
-          os: 'windows',
-          home: r'C:\Users\ann',
-          env: const {},
-          temp: r'C:\Temp',
-        ),
-        p.join(r'C:\Temp', 'Music'),
       );
     });
 
@@ -142,12 +96,12 @@ void main() {
       expect(pairs[1].$2, p.join('/home/ann', '.cache', 'Music'));
     });
 
-    test('三个平台的目录名都换成 Music 这一级', () {
-      for (final os in ['macos', 'windows', 'linux']) {
+    test('两个平台的目录名都换成 Music 这一级', () {
+      for (final os in ['macos', 'linux']) {
         final pairs = legacyMigrations(
           os: os,
           home: '/home/ann',
-          env: const {'APPDATA': '/app', 'LOCALAPPDATA': '/local'},
+          env: const {},
           temp: '/tmp',
         );
         for (final (from, to) in pairs) {

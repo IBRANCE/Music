@@ -76,15 +76,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get actionClose => 'Закрыть';
 
   @override
-  String get windowMinimize => 'Свернуть';
-
-  @override
-  String get windowMaximize => 'Развернуть';
-
-  @override
-  String get windowRestore => 'Свернуть в окно';
-
-  @override
   String get actionCancel => 'Отмена';
 
   @override
@@ -434,12 +425,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsKeepRunning => 'Работать в фоне после закрытия окна';
-
-  @override
-  String get trayShowWindow => 'Показать окно';
-
-  @override
-  String get trayQuit => 'Выйти';
 
   @override
   String get settingsDynamicIsland => 'Динамический остров';

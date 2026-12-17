@@ -15,11 +15,7 @@
 
 #include "quickjs/quickjs.h"
 
-#if defined(_WIN32)
-#define QJS_API __declspec(dllexport)
-#else
 #define QJS_API __attribute__((visibility("default")))
-#endif
 
 // Dart 提供的回调。op/json 只在回调期间有效。
 typedef void (*qjs_host_fn)(int64_t id, const char *op, const char *json,
@@ -40,13 +36,9 @@ typedef struct qjs {
 } qjs_t;
 
 static int64_t now_ms(void) {
-#if defined(_WIN32)
-  return (int64_t)clock() * 1000 / CLOCKS_PER_SEC;
-#else
   struct timespec ts;
   clock_gettime(CLOCK_MONOTONIC, &ts);
   return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
-#endif
 }
 
 static int interrupt(JSContext *ctx, void *opaque) {

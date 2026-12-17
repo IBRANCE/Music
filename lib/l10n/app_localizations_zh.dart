@@ -76,15 +76,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionClose => '关闭';
 
   @override
-  String get windowMinimize => '最小化';
-
-  @override
-  String get windowMaximize => '最大化';
-
-  @override
-  String get windowRestore => '向下还原';
-
-  @override
   String get actionCancel => '取消';
 
   @override
@@ -432,12 +423,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsKeepRunning => '关闭窗口后继续在后台运行';
-
-  @override
-  String get trayShowWindow => '显示窗口';
-
-  @override
-  String get trayQuit => '退出';
 
   @override
   String get settingsDynamicIsland => '灵动岛';
@@ -2021,15 +2006,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionClose => '關閉';
 
   @override
-  String get windowMinimize => '最小化';
-
-  @override
-  String get windowMaximize => '最大化';
-
-  @override
-  String get windowRestore => '還原';
-
-  @override
   String get actionCancel => '取消';
 
   @override
@@ -2377,12 +2353,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsKeepRunning => '關閉視窗後繼續在背景執行';
-
-  @override
-  String get trayShowWindow => '顯示視窗';
-
-  @override
-  String get trayQuit => '結束';
 
   @override
   String get settingsDynamicIsland => '動態島';

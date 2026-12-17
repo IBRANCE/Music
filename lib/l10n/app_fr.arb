@@ -23,9 +23,6 @@
   "actionMore": "Plus",
   "actionBack": "Retour",
   "actionClose": "Fermer",
-  "windowMinimize": "Réduire",
-  "windowMaximize": "Agrandir",
-  "windowRestore": "Niveau inférieur",
   "actionCancel": "Annuler",
   "actionConfirm": "OK",
   "actionClear": "Effacer",
@@ -148,8 +145,6 @@
   "langSystem": "Suivre le système",
   "settingsMiniLyric": "Toujours afficher les paroles dans le mini-lecteur",
   "settingsKeepRunning": "Continuer en arrière-plan après la fermeture",
-  "trayShowWindow": "Afficher la fenêtre",
-  "trayQuit": "Quitter",
   "settingsDynamicIsland": "Île dynamique",
   "settingsDynamicIslandHint": "Affiche la lecture en cours autour de l'encoche en haut de l'écran ; survolez pour afficher les commandes",
 

@@ -745,25 +745,20 @@ void main() {
     await s.scan();
     expect(s.trackCount, 3);
     expect(s.unreadable, [locked.path]);
-  }, skip: Platform.isWindows ? 'needs POSIX permissions' : null);
+  });
 
   // A read that never returns (here a FIFO, like a stuck network drive) trips the watchdog.
-  test(
-    'skips folders that stop making progress',
-    () async {
-      final stuck = Directory(p.join(tmp.path, 'stuck'))..createSync();
-      Process.runSync('mkfifo', [p.join(stuck.path, 'hang.wav')]);
-      final s = LocalSource(
-        folders: [music, stuck.path],
-        cacheDir: p.join(tmp.path, 'c5'),
-      );
-      await s.scan(stall: const Duration(seconds: 1));
-      expect(s.trackCount, 3);
-      expect(s.unreadable, [stuck.path]);
-    },
-    skip: Platform.isWindows ? 'needs mkfifo' : null,
-    timeout: const Timeout(Duration(seconds: 20)),
-  );
+  test('skips folders that stop making progress', () async {
+    final stuck = Directory(p.join(tmp.path, 'stuck'))..createSync();
+    Process.runSync('mkfifo', [p.join(stuck.path, 'hang.wav')]);
+    final s = LocalSource(
+      folders: [music, stuck.path],
+      cacheDir: p.join(tmp.path, 'c5'),
+    );
+    await s.scan(stall: const Duration(seconds: 1));
+    expect(s.trackCount, 3);
+    expect(s.unreadable, [stuck.path]);
+  }, timeout: const Timeout(Duration(seconds: 20)));
 
   // Cancelling throws and leaves the previous index alone.
   test('cancel stops the scan and keeps the old index', () async {

@@ -296,11 +296,11 @@ class AppState extends ChangeNotifier {
   static String get _home => homeDir;
 
   /// Default folders to scan: ~/Music and ~/Documents/Music (those that exist).
-  /// Can also be set with --dart-define=MUSIC_DIRS=/a:/b (separated by ; on Windows).
+  /// Can also be set with --dart-define=MUSIC_DIRS=/a:/b.
   static List<String> defaultMusicFolders() {
     const env = String.fromEnvironment('MUSIC_DIRS');
     final dirs = env.isNotEmpty
-        ? env.split(Platform.isWindows ? ';' : ':')
+        ? env.split(':')
         : [p.join(_home, 'Music'), p.join(_home, 'Documents', 'Music')];
     return dirs.where((d) => Directory(d).existsSync()).toList();
   }

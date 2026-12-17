@@ -23,9 +23,6 @@
   "actionMore": "Ещё",
   "actionBack": "Назад",
   "actionClose": "Закрыть",
-  "windowMinimize": "Свернуть",
-  "windowMaximize": "Развернуть",
-  "windowRestore": "Свернуть в окно",
   "actionCancel": "Отмена",
   "actionConfirm": "ОК",
   "actionClear": "Очистить",
@@ -148,8 +145,6 @@
   "langSystem": "Как в системе",
   "settingsMiniLyric": "Всегда показывать текст в мини-плеере",
   "settingsKeepRunning": "Работать в фоне после закрытия окна",
-  "trayShowWindow": "Показать окно",
-  "trayQuit": "Выйти",
   "settingsDynamicIsland": "Динамический остров",
   "settingsDynamicIslandHint": "Показывать текущий трек у выреза вверху экрана; наведите курсор, чтобы открыть управление",
 

@@ -112,12 +112,6 @@ void main() {
     expect(processAllowed('bin/sub/helper', ['bin/*'], dir), false);
     expect(processAllowed('../evil', ['*'], dir), true);
     expect(processAllowed('ffmpeg', ['ff*'], dir), true);
-    // Backslashes count as path separators: a name wildcard can't be used to jump to another program
-    expect(
-      processAllowed(r'ff\..\..\Windows\System32\cmd', ['ff*'], dir),
-      false,
-    );
-    expect(processAllowed(r'bin\sub\helper', ['bin/*'], dir), false);
     expect(processAllowed('../bin/helper', ['bin/*'], dir), false);
   });
 

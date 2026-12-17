@@ -23,9 +23,6 @@
   "actionMore": "Más",
   "actionBack": "Atrás",
   "actionClose": "Cerrar",
-  "windowMinimize": "Minimizar",
-  "windowMaximize": "Maximizar",
-  "windowRestore": "Restaurar",
   "actionCancel": "Cancelar",
   "actionConfirm": "Aceptar",
   "actionClear": "Limpiar",
@@ -148,8 +145,6 @@
   "langSystem": "Seguir al sistema",
   "settingsMiniLyric": "Mostrar siempre la letra en el minirreproductor",
   "settingsKeepRunning": "Seguir en segundo plano al cerrar la ventana",
-  "trayShowWindow": "Mostrar ventana",
-  "trayQuit": "Salir",
   "settingsDynamicIsland": "Isla dinámica",
   "settingsDynamicIslandHint": "Muestra lo que suena junto al notch en la parte superior de la pantalla; pasa el ratón para ver los controles",
 

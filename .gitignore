@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local platform build output
+**/flutter/ephemeral/
+/landing/node_modules

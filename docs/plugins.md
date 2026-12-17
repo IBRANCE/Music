@@ -72,7 +72,6 @@ Put the folder in the plugin directory (see the next section; Settings → Plugi
 | System | Plugin directory | Plugin data |
 | --- | --- | --- |
 | macOS | `~/Library/Application Support/Music/plugins/<id>/` | `~/Library/Application Support/Music/plugin-data/<id>/` |
-| Windows | `%APPDATA%\Music\plugins\<id>\` | `%APPDATA%\Music\plugin-data\<id>\` |
 | Linux | `$XDG_DATA_HOME/Music/plugins/<id>/` (defaults to `~/.local/share/...`) | `$XDG_DATA_HOME/Music/plugin-data/<id>/` |
 
 You can symlink the plugin folder into place during development. Folders whose names start with `.` are ignored.
@@ -199,7 +198,7 @@ Available globals:
 
 | Name | Description |
 | --- | --- |
-| `host.platform` | `darwin`, `windows` or `linux`. |
+| `host.platform` | `darwin` or `linux`. |
 | `host.arch` | `arm64`, `amd64`, etc. |
 | `host.dir` | Absolute plugin directory path. |
 | `host.dataDir` | Absolute plugin data directory path. |
@@ -242,9 +241,9 @@ Child processes inherit the system proxy (`HTTPS_PROXY`, etc.). When the plugin 
 
 ### host.ipc.connect(name)
 
-Connect to a local channel opened by another app, such as Discord's `discord-ipc-0`. On macOS and Linux, this is a Unix socket. The app looks for `name` in `$XDG_RUNTIME_DIR`, `$TMPDIR`, `$TMP`, `$TEMP` and `/tmp`, in that order. On Windows it is a named pipe at `\\.\pipe\name`.
+Connect to a local channel opened by another app, such as Discord's `discord-ipc-0`. This is a Unix socket: the app looks for `name` in `$XDG_RUNTIME_DIR`, `$TMPDIR`, `$TMP`, `$TEMP` and `/tmp`, in that order.
 
-`name` must be allowed by `permissions.ipc`. Entries can use `*` within one directory level, e.g. `"discord-ipc-*"` or `"snap.discord/discord-ipc-*"` (Windows doesn't have subdirectories). The list is shown during installation.
+`name` must be allowed by `permissions.ipc`. Entries can use `*` within one directory level, e.g. `"discord-ipc-*"` or `"snap.discord/discord-ipc-*"`. The list is shown during installation.
 
 Returns a Promise for a connection:
 
@@ -254,7 +253,7 @@ Returns a Promise for a connection:
 | `read()` | Reads the next chunk as a Promise for a `Uint8Array`, or `null` when the other end closes. Chunk boundaries are up to the OS; reassemble frames yourself. |
 | `close()` | Closes the connection. |
 
-Reads and writes complete in order, one at a time. Windows pipes can't write during a pending read, so only `read()` when you expect a reply. Each plugin can have at most four open connections; they all close when it stops.
+Reads and writes complete in order, one at a time. Each plugin can have at most four open connections; they all close when it stops.
 
 ## Exported functions
 
@@ -566,7 +565,6 @@ Plugins stuck in an infinite loop are stopped. The reason is shown in Settings.
 
 - The app prints `console.*` output to stdout with the plugin ID. Launch the app from a terminal to see it:
   - macOS: `/Applications/Music.app/Contents/MacOS/Music`
-  - Windows: run `Music.exe` in PowerShell
   - Linux: run `music` in a terminal
 - After changing plugin code, click Reload in Settings → Plugins.
 - Load failures (invalid `plugin.json`, syntax errors in the entry module, an unmet `minAppVersion`, etc.) are shown on the plugin card in Settings.

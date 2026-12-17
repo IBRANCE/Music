@@ -396,7 +396,7 @@ Future<void> _fetchLoose(HttpClient http, Uri manifestUrl, String dir) async {
 }
 
 /// Places the `/`-separated relative path [rel] inside [dir]; returns null when it would land outside [dir] (`..`, absolute paths,
-/// Windows drive letters or backslashes).
+/// drive letters or backslashes from archives built on other systems).
 String? _inside(String dir, String rel) {
   final segs = rel.replaceAll(r'\', '/').split('/');
   if (rel.startsWith('/') || segs.any((x) => x == '..' || x.contains(':'))) {

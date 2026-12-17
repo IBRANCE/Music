@@ -10,7 +10,7 @@ const _maxOriginalBytes = 1024 * 1024;
 const _maxArtworkEdge = 512;
 const _pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
-/// Loads a cover for Windows SMTC, reusing the player UI's disk cache.
+/// Loads a cover for the MCP playback tools, reusing the player UI's disk cache.
 Future<Uint8List> loadPlaybackArtwork(
   String cover, {
   @visibleForTesting int maxOriginalBytes = _maxOriginalBytes,

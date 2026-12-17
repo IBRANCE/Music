@@ -1,7 +1,7 @@
 // 10-band equalizer: bands, presets, and the audio filter handed to mpv.
 //
 // Each band is an ffmpeg equalizer (peaking filter, 1 octave wide). The trimmed
-// ffmpeg bundled on macOS / Windows only includes this one audio filter, which is
+// ffmpeg bundled on macOS only includes this one audio filter, which is
 // enough. Each band has its own label (@ypmeq0…) so dragging a slider changes the
 // gain with af-command instead of rebuilding the filter chain.
 

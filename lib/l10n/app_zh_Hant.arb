@@ -23,9 +23,6 @@
   "actionMore": "更多",
   "actionBack": "返回",
   "actionClose": "關閉",
-  "windowMinimize": "最小化",
-  "windowMaximize": "最大化",
-  "windowRestore": "還原",
   "actionCancel": "取消",
   "actionConfirm": "確定",
   "actionClear": "清除",
@@ -148,8 +145,6 @@
   "langSystem": "跟隨系統",
   "settingsMiniLyric": "迷你播放器一律顯示歌詞",
   "settingsKeepRunning": "關閉視窗後繼續在背景執行",
-  "trayShowWindow": "顯示視窗",
-  "trayQuit": "結束",
   "settingsDynamicIsland": "動態島",
   "settingsDynamicIslandHint": "在螢幕頂部的瀏海處顯示正在播放，滑鼠移上去展開控制",
 

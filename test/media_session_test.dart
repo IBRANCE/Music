@@ -92,14 +92,14 @@ class _StubEngine implements PlaybackEngine {
   Future<void> dispose() async {}
 }
 
-Track _track(String id) => Track.of(
+Track _track(String id, {String cover = ''}) => Track.of(
   m.Track(
     id: id,
     name: 'Song $id',
     source: 'local',
     duration: 180000,
     artists: const [m.Artist(id: 'a1', name: 'Artist')],
-    album: const m.Album(id: 'al1', name: 'Album'),
+    album: m.Album(id: 'al1', name: 'Album', imageUrl: cover),
   ),
 );
 
@@ -128,12 +128,7 @@ void main() {
           outgoing.add(call);
           return null;
         });
-    session = MediaSession(
-      app,
-      channel: channel,
-      isWindows: true,
-      isMacOS: false,
-    );
+    session = MediaSession(app, channel: channel, isMacOS: true);
   });
 
   tearDown(() {
@@ -152,11 +147,11 @@ void main() {
         .handlePlatformMessage(channel.name, data, (_) {});
   }
 
-  test('syncs shuffle, repeat, liked, and clear state changes', () async {
+  test('syncs playback state and artwork changes', () async {
     session.attach();
     outgoing.clear();
 
-    app.playList([_track('1'), _track('2')]);
+    app.playList([_track('1', cover: 'https://cdn/1.jpg'), _track('2')]);
     await pumpEventQueue();
 
     final updates = outgoing.where((c) => c.method == 'update').toList();
@@ -168,7 +163,8 @@ void main() {
     expect(initial['playing'], isTrue);
     expect(initial['shuffle'], isFalse);
     expect(initial['repeat'], isTrue);
-    expect(initial['liked'], isFalse);
+    expect(initial['art'], 'https://cdn/1.jpg');
+    expect(initial.containsKey('liked'), isFalse);
 
     outgoing.clear();
     app.toggleShuffle();
@@ -182,12 +178,13 @@ void main() {
 
     outgoing.clear();
     app.toggleLike();
-    expect(outgoing.single.method, 'update');
-    expect((outgoing.single.arguments as Map)['liked'], isTrue);
+    // macOS doesn't show the like state; the toggle changes nothing the system can see.
+    expect(outgoing, isEmpty);
 
     outgoing.clear();
     app.clearQueue();
-    expect(outgoing.single.method, 'clear');
+    expect(outgoing.single.method, 'update');
+    expect((outgoing.single.arguments as Map)['title'], '');
   });
 
   test('handles playback, shuffle, repeat, stop, and like commands', () async {

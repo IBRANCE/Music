@@ -1,7 +1,7 @@
 // Update checks.
 //
-// Official macOS / Windows releases (built with --dart-define=MUSIC_SPARKLE=true) use
-// Sparkle / WinSparkle: periodic background checks, with download, signature verification, install and relaunch in system dialogs.
+// Official macOS releases (built with --dart-define=MUSIC_SPARKLE=true) use
+// Sparkle: periodic background checks, with download, signature verification, install and relaunch in system dialogs.
 // Otherwise (Linux, self-built versions) check the latest Release on GitHub, and when there's a new version
 // show it in Settings → About; clicking opens the download page.
 
@@ -26,8 +26,7 @@ const _sparkle = bool.fromEnvironment('MUSIC_SPARKLE');
 /// Intel uses a separate feed; Apple Silicon keeps the existing feed URL.
 String appcastFileName(Abi abi) => switch (abi) {
   Abi.macosX64 => 'appcast-macos-x64.xml',
-  Abi.macosArm64 => 'appcast-macos.xml',
-  _ => 'appcast-windows.xml',
+  _ => 'appcast-macos.xml',
 };
 
 class Updater extends ChangeNotifier {
@@ -37,8 +36,8 @@ class Updater extends ChangeNotifier {
   static const repoPage = 'https://github.com/$_repo';
   static const releasesPage = 'https://github.com/$_repo/releases';
 
-  /// Auto-update with Sparkle / WinSparkle.
-  bool get native => _sparkle && (Platform.isMacOS || Platform.isWindows);
+  /// Auto-update with Sparkle.
+  bool get native => _sparkle && Platform.isMacOS;
 
   /// Automatically check for updates (can be turned off in Settings).
   bool autoCheck = true;

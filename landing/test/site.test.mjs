@@ -18,32 +18,28 @@ function asset(version, suffix) {
 test('the latest release provides its version and the packages for each architecture', async () => {
   const mac = asset('3.2.1', 'macos.dmg');
   const macIntel = asset('3.2.1', 'macos-x64.dmg');
-  const winSetup = asset('3.2.1', 'windows-x64-setup.exe');
-  const winPortable = asset('3.2.1', 'windows-x64-portable.zip');
   const linuxX64 = asset('3.2.1', 'linux-x64.tar.gz');
   const linuxArm64 = asset('3.2.1', 'linux-arm64.tar.gz');
   const release = await fetchLatestRelease(async url => {
     assert.equal(url, 'https://api.github.com/repos/IBRANCE/Music/releases/latest');
-    return Response.json({ tag_name: 'v3.2.1', assets: [mac, macIntel, winSetup, winPortable, linuxX64, linuxArm64] });
+    return Response.json({ tag_name: 'v3.2.1', assets: [mac, macIntel, linuxX64, linuxArm64] });
   });
   assert.deepEqual(release, {
     version: '3.2.1',
     downloads: {
       mac: mac.browser_download_url,
       macIntel: macIntel.browser_download_url,
-      winSetup: winSetup.browser_download_url,
-      winPortable: winPortable.browser_download_url,
       linuxX64: linuxX64.browser_download_url,
       linuxArm64: linuxArm64.browser_download_url,
     },
   });
 });
 
-test('unpublished installers and untrusted URLs are omitted', async () => {
+test('unpublished packages and untrusted URLs are omitted', async () => {
   const mac = asset('3.0.0', 'macos.dmg');
-  const winSetup = asset('3.0.0', 'windows-x64-setup.exe');
-  winSetup.browser_download_url = 'https://example.com/installer.exe';
-  const release = await fetchLatestRelease(async () => Response.json({ assets: [mac, winSetup] }));
+  const linuxArm64 = asset('3.0.0', 'linux-arm64.tar.gz');
+  linuxArm64.browser_download_url = 'https://example.com/music.tar.gz';
+  const release = await fetchLatestRelease(async () => Response.json({ assets: [mac, linuxArm64] }));
   assert.deepEqual(release?.downloads, { mac: mac.browser_download_url });
 });
 

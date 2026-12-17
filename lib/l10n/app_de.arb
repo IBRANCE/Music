@@ -23,9 +23,6 @@
   "actionMore": "Mehr",
   "actionBack": "Zurück",
   "actionClose": "Schließen",
-  "windowMinimize": "Minimieren",
-  "windowMaximize": "Maximieren",
-  "windowRestore": "Verkleinern",
   "actionCancel": "Abbrechen",
   "actionConfirm": "OK",
   "actionClear": "Leeren",
@@ -148,8 +145,6 @@
   "langSystem": "Systemsprache",
   "settingsMiniLyric": "Songtext im Mini-Player immer anzeigen",
   "settingsKeepRunning": "Nach dem Schließen im Hintergrund weiterlaufen",
-  "trayShowWindow": "Fenster anzeigen",
-  "trayQuit": "Beenden",
   "settingsDynamicIsland": "Dynamic Island",
   "settingsDynamicIslandHint": "Zeigt die aktuelle Wiedergabe an der Notch oben am Bildschirm; zum Aufklappen mit der Maus darüberfahren",
 

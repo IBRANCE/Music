@@ -72,7 +72,6 @@ export async function stream({ id }) {
 | 系统 | 插件目录 | 插件数据 |
 | --- | --- | --- |
 | macOS | `~/Library/Application Support/Music/plugins/<id>/` | `~/Library/Application Support/Music/plugin-data/<id>/` |
-| Windows | `%APPDATA%\Music\plugins\<id>\` | `%APPDATA%\Music\plugin-data\<id>\` |
 | Linux | `$XDG_DATA_HOME/Music/plugins/<id>/`（默认 `~/.local/share/...`） | `$XDG_DATA_HOME/Music/plugin-data/<id>/` |
 
 开发时可以把插件目录软链接过去。插件目录里以 `.` 开头的文件夹会被忽略。
@@ -199,7 +198,7 @@ export async function stream({ id }) {
 
 | 名字 | 说明 |
 | --- | --- |
-| `host.platform` | `darwin`、`windows`、`linux`。 |
+| `host.platform` | `darwin`、`linux`。 |
 | `host.arch` | `arm64`、`amd64` 等。 |
 | `host.dir` | 插件目录的绝对路径。 |
 | `host.dataDir` | 插件数据目录的绝对路径。 |
@@ -242,9 +241,9 @@ export async function stream({ id }) {
 
 ### host.ipc.connect(name)
 
-连本机其他应用开的本地通道，比如 Discord 的 `discord-ipc-0`。macOS 和 Linux 上是 Unix 套接字，依次在 `$XDG_RUNTIME_DIR`、`$TMPDIR`、`$TMP`、`$TEMP`、`/tmp` 里找 `name`；Windows 上是命名管道 `\\.\pipe\name`。
+连本机其他应用开的本地通道，比如 Discord 的 `discord-ipc-0`。这是 Unix 套接字，依次在 `$XDG_RUNTIME_DIR`、`$TMPDIR`、`$TMP`、`$TEMP`、`/tmp` 里找 `name`。
 
-`name` 必须在 `permissions.ipc` 里，列表项可以用 `*` 在一层目录内通配，例如 `"discord-ipc-*"`、`"snap.discord/discord-ipc-*"`（Windows 上没有子目录）。安装时会把列表显示给用户。
+`name` 必须在 `permissions.ipc` 里，列表项可以用 `*` 在一层目录内通配，例如 `"discord-ipc-*"`、`"snap.discord/discord-ipc-*"`。安装时会把列表显示给用户。
 
 返回 Promise，值是一个连接对象：
 
@@ -254,7 +253,7 @@ export async function stream({ id }) {
 | `read()` | 读下一段数据，返回 Promise，值是 `Uint8Array`；对方关闭时是 `null`。数据怎么分段由系统决定，请自己拼帧。 |
 | `close()` | 关闭连接。 |
 
-读写按调用顺序一个个完成（Windows 的管道上，读着的时候写不进去），所以请在需要回复时才 `read()`。每个插件同时最多 4 个连接，插件停止时会一起关闭。
+读写按调用顺序一个个完成。每个插件同时最多 4 个连接，插件停止时会一起关闭。
 
 ## 导出的函数
 
@@ -564,7 +563,6 @@ throw e;
 
 - `console.*` 的输出带着插件 id 打印在应用的标准输出里。从终端启动应用就能看到：
   - macOS：`/Applications/Music.app/Contents/MacOS/Music`
-  - Windows：在 PowerShell 里运行 `Music.exe`
   - Linux：在终端运行 `music`
 - 改了插件代码后，在 设置 → 插件 里点「重新加载」。
 - 插件加载失败（`plugin.json` 写错、入口模块语法错误、`minAppVersion` 不满足等）的原因会显示在设置页的插件卡片上。

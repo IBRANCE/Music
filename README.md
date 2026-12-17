@@ -4,7 +4,7 @@
 
 **A good-looking desktop music player, with music sources provided by plugins**
 
-macOS · Windows · Linux
+macOS · Omarchy (Arch Linux)
 
 [![Release](https://img.shields.io/github/v/release/IBRANCE/Music?style=flat-square&color=D6B0FA)](https://github.com/IBRANCE/Music/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/IBRANCE/Music/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/IBRANCE/Music/actions/workflows/ci.yml)
@@ -33,12 +33,11 @@ Download the package for your system from [Releases](https://github.com/IBRANCE/
 | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | macOS 12+ (Apple Silicon) | `Music-<version>-macos.dmg` | M-series chips |
 | macOS 12+ (Intel) | `Music-<version>-macos-x64.dmg` | Not available in 3.0.0 |
-| Windows 10/11 x64 | `Music-<version>-windows-x64-setup.exe` or `Music-<version>-windows-x64-portable.zip` | The installer is not code-signed; if SmartScreen warns, click "More info → Run anyway" |
-| Linux x64 / arm64 | `Music-<version>-linux-x64.tar.gz` or `Music-<version>-linux-arm64.tar.gz` | Requires libmpv: `sudo apt install libmpv2` (`libmpv1` on older distributions) |
+| Omarchy (Arch Linux) x64 / arm64 | `Music-<version>-linux-x64.tar.gz` or `Music-<version>-linux-arm64.tar.gz` | Requires libmpv from `mpv`: `sudo pacman -S --needed mpv` |
 
 The 3.0.0 release does not include Intel Mac or Linux arm64 packages. The release workflow on `main` now supports both.
 
-The macOS and Windows packages use Sparkle and WinSparkle for updates. On Linux and in source builds without these updaters, new versions are shown in Settings → About.
+The macOS packages use Sparkle for updates. On Omarchy and in source builds without the updater, new versions are shown in Settings → About.
 
 ## Features
 
@@ -139,15 +138,14 @@ Requires Flutter 3.50 or later (Dart 3.14, which uses Build Hooks to compile the
 git clone https://github.com/IBRANCE/Music.git
 cd Music
 flutter pub get
-flutter run -d macos      # or windows / linux
+flutter run -d macos      # or linux
 flutter test
 ```
 
 Additional requirements per platform:
 
 - **macOS**: Xcode and CocoaPods. See [Releasing](docs/releasing.md#build-packages-locally) to build a package for a specific architecture.
-- **Windows**: Visual Studio 2022 with the "Desktop development with C++" workload
-- **Linux**: `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev`
+- **Omarchy (Arch Linux)**: `sudo pacman -S --needed clang cmake ninja pkgconf gtk3 mpv xz` (`mpv` provides libmpv, `xz` provides liblzma, `pkgconf` provides pkg-config).
 
 On Linux arm64, install Flutter from its Git tag as [CI does](.github/workflows/ci.yml).
 

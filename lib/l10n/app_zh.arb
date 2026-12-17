@@ -23,18 +23,6 @@
   "actionMore": "更多",
   "actionBack": "返回",
   "actionClose": "关闭",
-  "windowMinimize": "最小化",
-  "@windowMinimize": {
-    "description": "Windows title bar button"
-  },
-  "windowMaximize": "最大化",
-  "@windowMaximize": {
-    "description": "Windows title bar button"
-  },
-  "windowRestore": "向下还原",
-  "@windowRestore": {
-    "description": "Windows title bar button, shown instead of Maximize when the window is maximized"
-  },
   "actionCancel": "取消",
   "actionConfirm": "确定",
   "actionClear": "清除",
@@ -171,15 +159,7 @@
   },
   "settingsKeepRunning": "关闭窗口后继续在后台运行",
   "@settingsKeepRunning": {
-    "description": "Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Windows: from the tray icon; Linux: the window is minimized)"
-  },
-  "trayShowWindow": "显示窗口",
-  "@trayShowWindow": {
-    "description": "Windows tray icon menu item that brings the hidden window back"
-  },
-  "trayQuit": "退出",
-  "@trayQuit": {
-    "description": "Windows tray icon menu item that quits the app"
+    "description": "Settings toggle: closing the window hides it and the app keeps running (macOS: reopen from the Dock; Linux: the window is minimized)"
   },
   "settingsDynamicIsland": "灵动岛",
   "settingsDynamicIslandHint": "在屏幕顶部的刘海处显示正在播放，鼠标移上去展开控制",

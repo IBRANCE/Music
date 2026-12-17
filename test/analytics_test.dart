@@ -93,7 +93,6 @@ void main() {
       ),
       'arm64',
     );
-    expect(Analytics.parseArch('3.11.0 (stable) on "windows_x64"'), 'x64');
     expect(Analytics.parseArch('3.11.0 (stable) on "linux_arm64"'), 'arm64');
     expect(Analytics.parseArch('unexpected'), 'unknown');
   });
@@ -102,20 +101,6 @@ void main() {
     expect(
       Analytics.normalizeOsVersion('macos', 'Version 15.3.1 (Build 24D70)'),
       'macos 15',
-    );
-    expect(
-      Analytics.normalizeOsVersion(
-        'windows',
-        '"Windows 10 Pro" 10.0 (Build 22631)',
-      ),
-      'windows 11',
-    );
-    expect(
-      Analytics.normalizeOsVersion(
-        'windows',
-        '"Windows 10 Pro" 10.0 (Build 19045)',
-      ),
-      'windows 10',
     );
     expect(
       Analytics.normalizeOsVersion(
