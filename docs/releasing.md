@@ -68,7 +68,7 @@ Once configured, release builds use `--dart-define=MUSIC_SPARKLE=true`. Sparkle 
 
 ### Automatic website deployment (Cloudflare Workers)
 
-When changes under `landing/` land on `main`, or when you run `.github/workflows/landing.yml` manually, the workflow builds and deploys the website to Cloudflare Workers. Without the following secrets, it builds the site but skips deployment.
+The website is offline for now and deployment is manual only: `.github/workflows/landing.yml` no longer runs on pushes to `main`. Dispatching it by hand builds the site and, when the secrets below are configured, deploys it to Cloudflare Workers; without them it only builds.
 
 | Name | Type | Value |
 | --- | --- | --- |

@@ -1,12 +1,11 @@
 # Builds and deploys the landing page to Cloudflare Workers.
-# Triggered when landing/ changes on main, or manually.
+#
+# Deployment is manual only: the site is offline and the landing page is kept in
+# the repository for reference. Run this workflow by hand to bring it back, after
+# adding the custom domain in the Cloudflare dashboard.
 name: Deploy Landing
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "landing/**"
   workflow_dispatch:
 
 concurrency:

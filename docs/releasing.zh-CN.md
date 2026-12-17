@@ -68,7 +68,7 @@ openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # 文件内容 → WINDOW
 
 ### 官网自动部署（Cloudflare Workers）
 
-`landing/` 的改动合入 `main` 或手动运行 `.github/workflows/landing.yml` 时，工作流会构建并部署官网到 Cloudflare Workers。未配置以下 Secrets 时工作流只执行构建检查，跳过部署。
+官网目前下线，部署改为手动：`.github/workflows/landing.yml` 不再随 `main` 的推送自动运行。手动触发时它会构建站点，配置了下面的 Secrets 才会部署到 Cloudflare Workers，否则只做构建检查。
 
 | 名字 | 类型 | 内容 |
 | --- | --- | --- |
