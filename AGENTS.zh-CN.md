@@ -16,4 +16,4 @@
 - 布局不要按中文长度定死。德语和俄语文案可能长两到三倍，按钮和菜单需要放得下，或能妥善截断。
 - 日期、数字和时长用 `intl` 按当前语言区域格式化，不要拼接字符串。
 - 发布说明用中英文写；用报告者使用的语言回复 Issue。
-- 官网在 `landing/`（Astro + React，静态站点）。使用 Node 24：运行 `cd landing && npm install && npm run dev`，用 `npm test` 测试，用 `npm run build` 构建（输出到 `landing/dist`）。页面在 `/zh/` 和 `/en/`；`/` 由 `landing/worker/index.js` 重定向（先看 `lang` Cookie，再看 `Accept-Language`，默认 en）。官网目前下线，`.github/workflows/landing.yml` 只在手动触发时部署；要重新上线就配好自定义域名后跑 `npm run deploy`（Cloudflare Worker `music-landing`，需要 `wrangler login`）。文案在 `landing/src/i18n/{zh,en}.ts`；下载链接由 `landing/src/lib/site.ts` 从 GitHub 最新正式版获取。
+- 官网在 `landing/`（Astro + React，静态站点）。使用 Node 24：运行 `cd landing && npm install && npm run dev`，用 `npm test` 测试，用 `npm run build` 构建（输出到 `landing/dist`）。页面在 `/zh/` 和 `/en/`；`/` 由 `landing/worker/index.js` 重定向（先看 `lang` Cookie，再看 `Accept-Language`，默认 en）。CI 只构建和测试，不部署：本 fork 没有托管账号，也没有部署工作流。文案在 `landing/src/i18n/{zh,en}.ts`；下载链接由 `landing/src/lib/site.ts` 从 GitHub 最新正式版获取。

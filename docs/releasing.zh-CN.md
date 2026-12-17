@@ -66,14 +66,9 @@ openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # 文件内容 → WINDOW
 
 配好之后，正式版会带上 `--dart-define=MUSIC_SPARKLE=true`，macOS 和 Windows 上由 Sparkle / WinSparkle 每天检查一次更新。自己编译的版本和 Linux 版本在 设置 → 关于 里检查 GitHub 上的最新版本。
 
-### 官网自动部署（Cloudflare Workers）
+### 官网
 
-官网目前下线，部署改为手动：`.github/workflows/landing.yml` 不再随 `main` 的推送自动运行。手动触发时它会构建站点，配置了下面的 Secrets 才会部署到 Cloudflare Workers，否则只做构建检查。
-
-| 名字 | 类型 | 内容 |
-| --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Secret | Cloudflare API Token（使用「Edit Cloudflare Workers」模板，范围选对应账户和域名 Zone） |
-| `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare Dashboard → Workers & Pages 右侧显示的 Account ID |
+`landing/` 的站点由 CI 构建和测试，但不部署：本 fork 没有 Cloudflare 账号，也没有任何 `CLOUDFLARE_*` Secrets。仓库里没有部署工作流需要配置；`landing/` 里的 `npm run deploy` 留着，将来选定部署目标时可以再用。
 
 ## 本地出包
 

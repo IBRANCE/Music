@@ -8,8 +8,5 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": ["/"]
-  },
-  // Custom domain: add music.0xtangerine.com to this Worker in the Cloudflare dashboard
-  // (Workers & Pages -> the worker -> Settings -> Domains & Routes) before running `wrangler deploy`.
-  "routes": [{ "pattern": "music.0xtangerine.com", "custom_domain": true }]
+  }
 }

@@ -66,14 +66,9 @@ openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # file contents → WINDO
 
 Once configured, release builds use `--dart-define=MUSIC_SPARKLE=true`. Sparkle and WinSparkle check daily on macOS and Windows. Source builds and Linux builds show the newest GitHub version in Settings → About.
 
-### Automatic website deployment (Cloudflare Workers)
+### Website
 
-The website is offline for now and deployment is manual only: `.github/workflows/landing.yml` no longer runs on pushes to `main`. Dispatching it by hand builds the site and, when the secrets below are configured, deploys it to Cloudflare Workers; without them it only builds.
-
-| Name | Type | Value |
-| --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Secret | Cloudflare API token (use the “Edit Cloudflare Workers” template and scope it to the appropriate account and domain zone) |
-| `CLOUDFLARE_ACCOUNT_ID` | Secret | Account ID shown on the right in Cloudflare Dashboard → Workers & Pages |
+The landing page in `landing/` is built and tested by CI but not deployed: this fork has no Cloudflare account and no `CLOUDFLARE_*` secrets. There is no deployment workflow to configure; `npm run deploy` in `landing/` is left in place in case a deployment target is chosen later.
 
 ## Build packages locally
 
