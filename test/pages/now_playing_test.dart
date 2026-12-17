@@ -6,12 +6,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:yesplaymusic/data.dart';
-import 'package:yesplaymusic/music/models.dart' as m;
-import 'package:yesplaymusic/music/source.dart';
-import 'package:yesplaymusic/pages/now_playing.dart';
-import 'package:yesplaymusic/state.dart';
-import 'package:yesplaymusic/ui.dart' show Cover;
+import 'package:music/data.dart';
+import 'package:music/music/models.dart' as m;
+import 'package:music/music/source.dart';
+import 'package:music/pages/now_playing.dart';
+import 'package:music/state.dart';
+import 'package:music/ui.dart' show Cover;
 
 import 'pages_smoke_test.dart' show appFor, prepareEnv;
 

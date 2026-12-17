@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/data.dart';
-import 'package:yesplaymusic/music/models.dart' as m;
-import 'package:yesplaymusic/pages/album.dart';
-import 'package:yesplaymusic/pages/common.dart';
-import 'package:yesplaymusic/shell.dart';
-import 'package:yesplaymusic/state.dart';
-import 'package:yesplaymusic/ui.dart';
+import 'package:music/data.dart';
+import 'package:music/music/models.dart' as m;
+import 'package:music/pages/album.dart';
+import 'package:music/pages/common.dart';
+import 'package:music/shell.dart';
+import 'package:music/state.dart';
+import 'package:music/ui.dart';
 
 import 'pages_smoke_test.dart' show appFor, prepareEnv;
 

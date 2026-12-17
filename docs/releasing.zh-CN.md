@@ -19,7 +19,7 @@
 
    官网下载页会读取 GitHub 最新正式版的安装包，不用为每次发版重新部署网站。
 
-   Release 里的 `latest.yml`、`latest-mac.yml`、`latest-linux.yml` 是给 0.4.x 旧版（Electron）看的：旧版检查到它们就弹窗提示去 Releases 页下载新版，别删。旧版代码在 `1.x` 分支；如果在那里发版，记得取消「Set as latest release」，不然 3.x 的自动更新会读错 Release。
+   从上游继承的 Release 里可能带有 `latest.yml`、`latest-mac.yml`、`latest-linux.yml`，它们属于不在本 fork 内的 0.4.x 旧版（Electron）应用：旧版检查到它们就弹窗提示去 Releases 页下载新版，所以这类 Release 里别删这几个文件。Electron 的代码只存在于上游项目的历史里；如果真从那里发版，记得取消「Set as latest release」，不然 3.x 的自动更新会读错 Release。
 
 ## 需要配置的 Secrets 和 Variables
 
@@ -64,7 +64,7 @@ openssl dsaparam -genkey 2048 -out dsa_priv.pem  # 文件内容 → WINDOWS_DSA_
 openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # 文件内容 → WINDOWS_DSA_PUBLIC_KEY
 ```
 
-配好之后，正式版会带上 `--dart-define=YPM_SPARKLE=true`，macOS 和 Windows 上由 Sparkle / WinSparkle 每天检查一次更新。自己编译的版本和 Linux 版本在 设置 → 关于 里检查 GitHub 上的最新版本。
+配好之后，正式版会带上 `--dart-define=MUSIC_SPARKLE=true`，macOS 和 Windows 上由 Sparkle / WinSparkle 每天检查一次更新。自己编译的版本和 Linux 版本在 设置 → 关于 里检查 GitHub 上的最新版本。
 
 ### 官网自动部署（Cloudflare Workers）
 
@@ -78,8 +78,8 @@ openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # 文件内容 → WINDOW
 ## 本地出包
 
 ```sh
-scripts/build-macos.sh arm64      # build/macos/packages/arm64/YesPlayMusic.app
-scripts/build-macos.sh x64        # build/macos/packages/x64/YesPlayMusic.app
+scripts/build-macos.sh arm64      # build/macos/packages/arm64/Music.app
+scripts/build-macos.sh x64        # build/macos/packages/x64/Music.app
 flutter build windows --release   # build\windows\x64\runner\Release\
 flutter build linux --release     # build/linux/x64/release/bundle/（arm64 机器上是 build/linux/arm64/...）
 ```

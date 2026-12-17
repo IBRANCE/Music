@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/music/models.dart' as m;
-import 'package:yesplaymusic/pages/home_sections.dart';
+import 'package:music/music/models.dart' as m;
+import 'package:music/pages/home_sections.dart';
 
 void main() {
   test('只有歌手的 shelf 区块也用横向滑动的卡片行', () {

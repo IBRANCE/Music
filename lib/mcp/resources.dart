@@ -8,19 +8,19 @@ import 'tools_core.dart' show serializeTrack;
 
 const List<Map<String, Object?>> mcpResourceDescriptors = [
   {
-    'uri': 'ypm://now-playing',
+    'uri': 'music://now-playing',
     'name': 'Now Playing',
     'description': 'Current track, playback state, progress, volume, and mode.',
     'mimeType': 'application/json',
   },
   {
-    'uri': 'ypm://queue',
+    'uri': 'music://queue',
     'name': 'Playback Queue',
     'description': 'Current playback queue and active index.',
     'mimeType': 'application/json',
   },
   {
-    'uri': 'ypm://sources',
+    'uri': 'music://sources',
     'name': 'Music Sources',
     'description': 'Loaded music sources (local & plugins), login status, and supported operations.',
     'mimeType': 'application/json',
@@ -30,9 +30,9 @@ const List<Map<String, Object?>> mcpResourceDescriptors = [
 Map<String, Object?> readMcpResource(String uri, AppState app) {
   final Object data;
   switch (uri) {
-    case 'ypm://now-playing':
+    case 'music://now-playing':
       data = nowPlayingSnapshot(app);
-    case 'ypm://queue':
+    case 'music://queue':
       data = {
         'index': app.index,
         'total': app.queue.length,
@@ -43,7 +43,7 @@ Map<String, Object?> readMcpResource(String uri, AppState app) {
             {...serializeTrack(t), 'index': i, 'current': i == app.index},
         ],
       };
-    case 'ypm://sources':
+    case 'music://sources':
       data = {
         'activeSource': app.sourceId,
         'sources': [

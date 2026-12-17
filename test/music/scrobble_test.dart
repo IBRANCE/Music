@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/music/models.dart';
-import 'package:yesplaymusic/music/scrobble.dart';
+import 'package:music/music/models.dart';
+import 'package:music/music/scrobble.dart';
 
 void main() {
   late List<String> log;

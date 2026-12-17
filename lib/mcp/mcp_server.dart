@@ -1,4 +1,4 @@
-// YesPlayMusic's in-app MCP server (Streamable HTTP + SSE notifications + lazy loading).
+// Music's in-app MCP server (Streamable HTTP + SSE notifications + lazy loading).
 //
 // Binds to 127.0.0.1 only, checks Origin against CSRF/DNS rebinding, optional Bearer token.
 // Endpoints:
@@ -175,7 +175,7 @@ class McpServer {
       res.write(
         jsonEncode({
           'ok': true,
-          'app': 'yesplaymusic',
+          'app': 'music',
           'protocolVersion': mcpProtocolVersion,
         }),
       );
@@ -237,7 +237,7 @@ class McpServer {
 
   String _newSessionId() {
     final rng = Random.secure();
-    final sb = StringBuffer('ypm_');
+    final sb = StringBuffer('music_');
     for (var i = 0; i < 16; i++) {
       sb.write(rng.nextInt(256).toRadixString(16).padLeft(2, '0'));
     }
@@ -523,14 +523,14 @@ class McpServer {
         'tools': {'listChanged': true},
         'resources': const <String, Object?>{},
       },
-      'serverInfo': {'name': 'yesplaymusic', 'version': appVersion},
+      'serverInfo': {'name': 'music', 'version': appVersion},
       'instructions': _config.lazyLoading
-          ? 'YesPlayMusic MCP Server (lazy-loading mode). Core playback/search/queue '
-                'tools are directly available. Call ypm_discover_tools(category or query) '
+          ? 'Music MCP Server (lazy-loading mode). Core playback/search/queue '
+                'tools are directly available. Call music_discover_tools(category or query) '
                 'to inspect and unlock additional toolsets (lyrics, playlist, library, '
                 'discovery, radio, comments, sources, navigation), then call them directly '
-                'or via ypm_call_tool.'
-          : 'YesPlayMusic MCP Server (full-exposure mode). All tools supported by currently '
+                'or via music_call_tool.'
+          : 'Music MCP Server (full-exposure mode). All tools supported by currently '
                 'loaded music sources are available directly.',
     };
   }

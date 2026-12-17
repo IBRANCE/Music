@@ -315,7 +315,6 @@
       "count": { "type": "int" }
     }
   },
-  "pluginFind": "查找插件",
   "pluginInstallTitle": "安装插件",
   "pluginTabInstalled": "已安装",
   "pluginTabOfficial": "官方插件",

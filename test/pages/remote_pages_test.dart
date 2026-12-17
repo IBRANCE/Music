@@ -2,10 +2,10 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/music/models.dart' as m;
-import 'package:yesplaymusic/music/source.dart';
-import 'package:yesplaymusic/state.dart';
-import 'package:yesplaymusic/ui.dart';
+import 'package:music/music/models.dart' as m;
+import 'package:music/music/source.dart';
+import 'package:music/state.dart';
+import 'package:music/ui.dart';
 
 import 'pages_smoke_test.dart' show appFor, prepareEnv;
 

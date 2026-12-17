@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/data.dart';
-import 'package:yesplaymusic/media_session.dart';
-import 'package:yesplaymusic/music/eq.dart';
-import 'package:yesplaymusic/music/models.dart' as m;
-import 'package:yesplaymusic/music/player.dart';
-import 'package:yesplaymusic/music/source.dart';
-import 'package:yesplaymusic/state.dart';
+import 'package:music/data.dart';
+import 'package:music/media_session.dart';
+import 'package:music/music/eq.dart';
+import 'package:music/music/models.dart' as m;
+import 'package:music/music/player.dart';
+import 'package:music/music/source.dart';
+import 'package:music/state.dart';
 
 class _StubSource extends Source {
   @override
@@ -122,7 +122,7 @@ void main() {
     if (!app.repeat) app.toggleRepeat();
 
     outgoing = [];
-    channel = const MethodChannel('yesplaymusic/media_test');
+    channel = const MethodChannel('music/media_test');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           outgoing.add(call);

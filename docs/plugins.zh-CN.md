@@ -2,13 +2,13 @@
 
 [English](plugins.md) | 简体中文
 
-YesPlayMusic 本身不带任何在线音乐服务。除了本地音乐，所有音乐源都由插件提供：一个插件就是一个文件夹，里面有一份 `plugin.json` 和一个 JavaScript 模块。应用在内置的 QuickJS 引擎里运行插件，插件导出哪些函数，应用就显示哪些功能。
+Music 本身不带任何在线音乐服务。除了本地音乐，所有音乐源都由插件提供：一个插件就是一个文件夹，里面有一份 `plugin.json` 和一个 JavaScript 模块。应用在内置的 QuickJS 引擎里运行插件，插件导出哪些函数，应用就显示哪些功能。
 
 插件协议沿用 MyGo Music 的字段名，已有的 MyGo 插件改动很少就能移植。
 
 > 安全提示：插件可以访问它声明的网站和本机应用通道、读写自己的数据目录，经用户允许后还能启动本机程序。只安装你信任的插件。详见 [SECURITY.zh-CN.md](../SECURITY.zh-CN.md)。
 
-这份指南跟随 `main` 分支。尚未发布的接口包括 `host.pid`、`host.ipc`、`host.files`、`testConnection`、听歌上报和播放状态回调，以及 `AudioStream` 的 ReplayGain 字段。为 3.0.0 开发时，请参照 [3.0.0 的插件指南](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md)。
+这份指南跟随 `main` 分支。尚未发布的接口包括 `host.pid`、`host.ipc`、`host.files`、`testConnection`、听歌上报和播放状态回调，以及 `AudioStream` 的 ReplayGain 字段。为 3.0.0 开发时，请参照 [3.0.0 的插件指南](https://github.com/IBRANCE/Music/blob/v3.0.0/docs/plugins.md)。
 
 ## 目录
 
@@ -71,9 +71,9 @@ export async function stream({ id }) {
 
 | 系统 | 插件目录 | 插件数据 |
 | --- | --- | --- |
-| macOS | `~/Library/Application Support/YesPlayMusic/plugins/<id>/` | `~/Library/Application Support/YesPlayMusic/plugin-data/<id>/` |
-| Windows | `%APPDATA%\YesPlayMusic\plugins\<id>\` | `%APPDATA%\YesPlayMusic\plugin-data\<id>\` |
-| Linux | `$XDG_DATA_HOME/YesPlayMusic/plugins/<id>/`（默认 `~/.local/share/...`） | `$XDG_DATA_HOME/YesPlayMusic/plugin-data/<id>/` |
+| macOS | `~/Library/Application Support/Music/plugins/<id>/` | `~/Library/Application Support/Music/plugin-data/<id>/` |
+| Windows | `%APPDATA%\Music\plugins\<id>\` | `%APPDATA%\Music\plugin-data\<id>\` |
+| Linux | `$XDG_DATA_HOME/Music/plugins/<id>/`（默认 `~/.local/share/...`） | `$XDG_DATA_HOME/Music/plugin-data/<id>/` |
 
 开发时可以把插件目录软链接过去。插件目录里以 `.` 开头的文件夹会被忽略。
 
@@ -349,7 +349,7 @@ export async function stream({ id }) {
 
 调用失败会被忽略，用户看不到。网络不好时要不要缓存起来稍后补报，由插件自己用 `host.storage` 实现。
 
-下面是一个对接 [ListenBrainz](https://listenbrainz.org) 的最小插件（官方的 [ListenBrainz 插件](https://github.com/qier222/ypm-plugin-listenbrainz) 在此基础上加了自建服务和断网补报），用户在设置里填上 [User token](https://listenbrainz.org/settings/) 就能用：
+下面是一个对接 [ListenBrainz](https://listenbrainz.org) 的最小插件（上游项目维护的 [ListenBrainz 插件](https://github.com/qier222/ypm-plugin-listenbrainz) 在此基础上加了自建服务和断网补报），用户在设置里填上 [User token](https://listenbrainz.org/settings/) 就能用：
 
 `plugin.json`
 
@@ -378,7 +378,7 @@ async function submit(type, track, listenedAt) {
       release_name: track.album?.name || undefined,
       additional_info: {
         duration_ms: track.duration || undefined,
-        submission_client: "YesPlayMusic",
+        submission_client: "Music",
       },
     },
   };
@@ -396,7 +396,7 @@ export const scrobble = ({ track, startedAt }) =>
   submit("single", track, Math.floor(Date.parse(startedAt) / 1000));
 ```
 
-对接 Last.fm 时：从 2026 年 12 月 1 日起，Last.fm 的 API key 要求持有者订阅 Last.fm Pro，费用由**插件作者**（key 的持有者）承担，用户不需要 Pro。签名用的 `api_sig` 可以用 `host.crypto.md5` 算。官方的 [Last.fm 插件](https://github.com/qier222/ypm-plugin-lastfm) 让用户填自己的 API key，可以参考。
+对接 Last.fm 时：从 2026 年 12 月 1 日起，Last.fm 的 API key 要求持有者订阅 Last.fm Pro，费用由**插件作者**（key 的持有者）承担，用户不需要 Pro。签名用的 `api_sig` 可以用 `host.crypto.md5` 算。上游项目维护的 [Last.fm 插件](https://github.com/qier222/ypm-plugin-lastfm) 让用户填自己的 API key，可以参考。
 
 ## 数据结构
 
@@ -563,8 +563,8 @@ throw e;
 ## 调试
 
 - `console.*` 的输出带着插件 id 打印在应用的标准输出里。从终端启动应用就能看到：
-  - macOS：`/Applications/YesPlayMusic.app/Contents/MacOS/YesPlayMusic`
-  - Windows：在 PowerShell 里运行 `YesPlayMusic.exe`
-  - Linux：在终端运行 `yesplaymusic`
+  - macOS：`/Applications/Music.app/Contents/MacOS/Music`
+  - Windows：在 PowerShell 里运行 `Music.exe`
+  - Linux：在终端运行 `music`
 - 改了插件代码后，在 设置 → 插件 里点「重新加载」。
 - 插件加载失败（`plugin.json` 写错、入口模块语法错误、`minAppVersion` 不满足等）的原因会显示在设置页的插件卡片上。

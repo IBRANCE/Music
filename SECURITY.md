@@ -10,7 +10,7 @@ Only the latest release receives security fixes.
 
 ## Plugin trust model
 
-YesPlayMusic comes with no online music service. Separately installed plugins provide online music sources. **Installing a plugin runs someone else's code on your computer**, so only install plugins you trust.
+Music comes with no online music service. Separately installed plugins provide online music sources. **Installing a plugin runs someone else's code on your computer**, so only install plugins you trust.
 
 The app limits what plugins can do:
 
@@ -35,4 +35,4 @@ Keep in mind:
 
 - When signing and notarization credentials are configured, macOS release packages are signed with Developer ID and notarized by Apple. The app doesn't use App Sandbox so it can read music folders you select and let plugins access their websites.
 - Automatic updates only download from this repository's GitHub Releases. Sparkle on macOS verifies EdDSA signatures; WinSparkle on Windows verifies DSA signatures.
-- Release builds send usage statistics to Google Analytics, including device and UI settings, plugin IDs and versions, page categories, playback sources and MCP tool usage. They don't include songs, accounts, search terms or file paths. The app uses a randomly generated local ID. You can turn this off in Settings → About; that toggle doesn't affect Google Analytics on the website.
+- This fork ships with usage statistics disabled: it carries no Google Analytics measurement ID, so no statistics are sent. A maintainer may build with their own GA4 measurement ID; such release builds send usage statistics to Google Analytics, including device and UI settings, plugin IDs and versions, page categories, playback sources and MCP tool usage. They don't include songs, accounts, search terms or file paths, and the app uses a randomly generated local ID. Users can turn this off in Settings → About; that toggle doesn't affect Google Analytics on the website.

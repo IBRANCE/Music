@@ -629,9 +629,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pluginFind => '查找插件';
-
-  @override
   String get pluginInstallTitle => '安装插件';
 
   @override
@@ -2575,9 +2572,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String pluginsLoadedToast(int count) {
     return '已載入 $count 個外掛';
   }
-
-  @override
-  String get pluginFind => '尋找外掛';
 
   @override
   String get pluginInstallTitle => '安裝外掛';

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/cache/audio_cache.dart';
-import 'package:yesplaymusic/music/models.dart';
+import 'package:music/cache/audio_cache.dart';
+import 'package:music/music/models.dart';
 
 void main() {
   late Directory tmp;

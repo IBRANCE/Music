@@ -205,7 +205,6 @@
   "sourceNotFound": "음악 소스를 찾을 수 없습니다",
 
   "pluginsLoadedToast": "플러그인 {count}개 불러옴",
-  "pluginFind": "플러그인 찾기",
   "pluginInstallTitle": "플러그인 설치",
   "pluginTabInstalled": "설치됨",
   "pluginTabOfficial": "공식 플러그인",

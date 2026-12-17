@@ -2,6 +2,10 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+> **项目更名 / Fork note**：本项目已更名为 Music，成为 YesPlayMusic 3.0 的社区 fork 并与上游解耦，此后由本仓库（IBRANCE/Music）独立维护。下面的历史条目已把产品名统一写成 Music，事件本身没有改动；3.0.0 及更早的版本由上游项目 YesPlayMusic（作者 qier222，GPL-3.0）发布。上游署名、商标归属和协议义务见 [docs/fork.md](docs/fork.md) 与 [THIRD_PARTY_NOTICES.zh-CN.md](THIRD_PARTY_NOTICES.zh-CN.md)。
+>
+> Music is now the name of this project: it is a community fork of YesPlayMusic 3.0, developed independently of the upstream project from now on. Historical entries below use the name Music without changing what happened; 3.0.0 and earlier were released by the upstream YesPlayMusic project (by qier222, GPL-3.0). See [docs/fork.md](docs/fork.md) for attribution.
+
 ## [3.1.0] - 2026-11-28
 
 - 应用更名为 Music（窗口标题、应用列表、关于页）。 / Renamed the app to Music (window title, app launcher, About page).
@@ -17,25 +21,25 @@
 - 本地曲库自动补全缺失的专辑封面和发行日期：扫描后用当前插件源（如网易云音乐）按专辑/歌曲匹配，结果存在本地，离线也能用；分小批在后台进行，不阻塞使用。 / Fill in missing album covers and release dates for the local library: after a scan the current plugin source (e.g. Netease) is matched by album/song, results are cached locally and work offline, and the lookups run in small background batches.
 
 - 支持 Intel Mac，提供独立安装包和自动更新。 / Support Intel Macs with a separate installer and automatic updates.
-- 听歌上报：插件可以导出 `nowPlaying` 和 `scrobble`，接入 ListenBrainz、Last.fm 这类听歌记录服务。不管歌来自本地还是哪个插件都会上报，规则沿用 Last.fm（听够一半或 4 分钟）。见 [插件开发指南](https://github.com/qier222/YesPlayMusic/blob/main/docs/plugins.md#听歌上报)。
-- 官方插件新增 Last.fm：用自己的 API key 登录后，把听过的歌记到 Last.fm。从 2026 年 12 月 1 日起 Last.fm 的 API key 需要订阅 Last.fm Pro。
-- 官方插件新增 ListenBrainz：填上 token 就能把听过的歌记到 ListenBrainz（免费），也支持 Koito、Maloja 等自建服务。
-- 官方插件新增 Discord：在 Discord 个人资料上显示正在听的歌（Rich Presence）。
+- 听歌上报：插件可以导出 `nowPlaying` 和 `scrobble`，接入 ListenBrainz、Last.fm 这类听歌记录服务。不管歌来自本地还是哪个插件都会上报，规则沿用 Last.fm（听够一半或 4 分钟）。见 [插件开发指南](https://github.com/IBRANCE/Music/blob/main/docs/plugins.md#听歌上报)。
+- 上游插件新增 Last.fm：用自己的 API key 登录后，把听过的歌记到 Last.fm。从 2026 年 12 月 1 日起 Last.fm 的 API key 需要订阅 Last.fm Pro。
+- 上游插件新增 ListenBrainz：填上 token 就能把听过的歌记到 ListenBrainz（免费），也支持 Koito、Maloja 等自建服务。
+- 上游插件新增 Discord：在 Discord 个人资料上显示正在听的歌（Rich Presence）。
 - 插件可以导出 `playback`，在换歌、播放 / 暂停、拖进度、停止时收到播放状态；新增 `host.ipc`（连本机应用的本地通道，需要在 `permissions.ipc` 里声明，安装时会列出来）和 `host.pid`。
 - 修复插件的 `played` 从来没被调用的问题：现在一首歌听够了（同上的规则）会告诉它所属的插件，Jellyfin 等插件导出的播放记录上报开始生效。
-- 官方插件新增 WebDAV：播放 NAS、Nextcloud、OpenList / AList 等 WebDAV 服务器上的音乐，读取标签、封面和歌词。
+- 上游插件新增 WebDAV：播放 NAS、Nextcloud、OpenList / AList 等 WebDAV 服务器上的音乐，读取标签、封面和歌词。
 - 插件设置弹窗里新增「测试连接」，用还没保存的设置试连（插件导出 `testConnection` 时显示）。
 - 插件：新增 `host.files`，插件可以在自己的数据目录里存文件（封面、大块数据），拿到 `file://` 地址直接用作封面或播放地址。
 - 修复：插件更新或重新加载后，设置页里还显示旧的插件图标。
 
 ## [3.0.0] - 2026-11-24
 
-YesPlayMusic 用 Flutter 重写的第一个版本。
+Music 用 Flutter 重写的第一个版本（当时仍用上游名称 YesPlayMusic）。
 
 - 支持 macOS（Apple Silicon）、Windows 和 Linux。
 - 本地音乐：扫描音乐文件夹，读取标签、封面和歌词。
-- 插件：在线音乐源由插件提供，插件在沙箱里运行，能访问哪些网站、能不能启动本机程序都要事先声明。见 [插件开发指南](https://github.com/qier222/YesPlayMusic/blob/main/docs/plugins.md)。
-- 插件安装：设置 → 插件 里一键安装官方插件（Jellyfin、Emby、Plex、Subsonic），也可以粘贴 GitHub 仓库、Release 或 .zip 链接安装，或者从本地文件夹安装。
+- 插件：在线音乐源由插件提供，插件在沙箱里运行，能访问哪些网站、能不能启动本机程序都要事先声明。见 [插件开发指南](https://github.com/IBRANCE/Music/blob/main/docs/plugins.md)。
+- 插件安装：设置 → 插件 里一键安装上游插件（Jellyfin、Emby、Plex、Subsonic），也可以粘贴 GitHub 仓库、Release 或 .zip 链接安装，或者从本地文件夹安装。
 - 插件出错停掉时自动重启一次，还不行就在设置页显示原因。
 - 首页、发现页、搜索、专辑、歌手、歌单、评论，由当前音乐源提供。
 - 个人主页：账号资料、听歌排行、最常听的艺人和自己创建的歌单（需要插件支持）。
@@ -51,5 +55,5 @@ YesPlayMusic 用 Flutter 重写的第一个版本。
 - 日志写进本地文件，设置 → 关于 里可以打开。
 - 匿名使用统计，可以在 设置 → 关于 里关闭。
 
-[Unreleased]: https://github.com/qier222/YesPlayMusic/compare/v3.0.0...HEAD
-[3.0.0]: https://github.com/qier222/YesPlayMusic/releases/tag/v3.0.0
+[Unreleased]: https://github.com/IBRANCE/Music/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/IBRANCE/Music/tree/v3.0.0

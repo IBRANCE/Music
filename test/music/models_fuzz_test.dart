@@ -1,6 +1,6 @@
 // JSON from plugins can't be trusted: parsing must not throw on wrong field types, or the whole page goes blank.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/music/models.dart';
+import 'package:music/music/models.dart';
 
 const _keys = [
   'added',

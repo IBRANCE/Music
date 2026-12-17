@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:yesplaymusic/comments.dart';
-import 'package:yesplaymusic/music/lrc.dart';
-import 'package:yesplaymusic/music/models.dart';
-import 'package:yesplaymusic/music/source.dart';
-import 'package:yesplaymusic/plugin/plugin_source.dart';
+import 'package:music/comments.dart';
+import 'package:music/music/lrc.dart';
+import 'package:music/music/models.dart';
+import 'package:music/music/source.dart';
+import 'package:music/plugin/plugin_source.dart';
 
 import 'fixture.dart';
 

@@ -2,9 +2,17 @@
 
 English | [简体中文](THIRD_PARTY_NOTICES.zh-CN.md)
 
-YesPlayMusic is licensed under the GNU General Public License v3.0 (see
+Music is licensed under the GNU General Public License v3.0 (see
 [LICENSE](LICENSE)). It includes or links against the third-party components
 listed below, which remain under their own licenses.
+
+## Upstream project
+
+Music is a community fork of [YesPlayMusic](https://github.com/qier222/YesPlayMusic).
+YesPlayMusic, Copyright (c) qier222 and contributors, is released under the GNU
+General Public License v3.0, and this fork is distributed under the same license.
+This project is not affiliated with or endorsed by the upstream author; see
+[docs/fork.md](docs/fork.md) for the fork relationship and trademark notes.
 
 ## Bundled in this repository
 
@@ -33,6 +41,8 @@ The full dependency list with exact versions is in [pubspec.lock](pubspec.lock).
 
 ## Trademarks
 
-YesPlayMusic does not include any music service. Names of third-party music
+Music does not include any music service. Names of third-party music
 services mentioned in this repository or in plugins are trademarks of their
-respective owners and are used only to describe compatibility.
+respective owners and are used only to describe compatibility. "YesPlayMusic"
+is the upstream project's name and mark and belongs to its owner; it is used
+here only to describe where this fork comes from.

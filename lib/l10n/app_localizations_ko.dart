@@ -631,9 +631,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pluginFind => '플러그인 찾기';
-
-  @override
   String get pluginInstallTitle => '플러그인 설치';
 
   @override

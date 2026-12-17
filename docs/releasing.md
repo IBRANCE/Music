@@ -19,7 +19,7 @@ English | [简体中文](releasing.zh-CN.md)
 
    The website's download page reads the assets from GitHub's latest stable release. You don't need to redeploy the site for each release.
 
-   The release's `latest.yml`, `latest-mac.yml` and `latest-linux.yml` are for the old 0.4.x Electron app. When it sees them it prompts users to download the new version from Releases, so don't delete them. The old code is on the `1.x` branch. If you publish a release from that branch, clear “Set as latest release” so the 3.x updater doesn't read the wrong release.
+   Releases inherited from the upstream project may carry `latest.yml`, `latest-mac.yml` and `latest-linux.yml`. Those belong to the old 0.4.x Electron app, which is not part of this fork: it prompts users to download the new version from Releases when it sees them, so don't delete them from such a release. The Electron code only exists in the upstream project's history, and if a release is ever published from it, clear “Set as latest release” so the 3.x updater doesn't read the wrong release.
 
 ## Required secrets and variables
 
@@ -64,7 +64,7 @@ openssl dsaparam -genkey 2048 -out dsa_priv.pem  # file contents → WINDOWS_DSA
 openssl dsa -in dsa_priv.pem -pubout -out dsa_pub.pem  # file contents → WINDOWS_DSA_PUBLIC_KEY
 ```
 
-Once configured, release builds use `--dart-define=YPM_SPARKLE=true`. Sparkle and WinSparkle check daily on macOS and Windows. Source builds and Linux builds show the newest GitHub version in Settings → About.
+Once configured, release builds use `--dart-define=MUSIC_SPARKLE=true`. Sparkle and WinSparkle check daily on macOS and Windows. Source builds and Linux builds show the newest GitHub version in Settings → About.
 
 ### Automatic website deployment (Cloudflare Workers)
 
@@ -78,8 +78,8 @@ When changes under `landing/` land on `main`, or when you run `.github/workflows
 ## Build packages locally
 
 ```sh
-scripts/build-macos.sh arm64      # build/macos/packages/arm64/YesPlayMusic.app
-scripts/build-macos.sh x64        # build/macos/packages/x64/YesPlayMusic.app
+scripts/build-macos.sh arm64      # build/macos/packages/arm64/Music.app
+scripts/build-macos.sh x64        # build/macos/packages/x64/Music.app
 flutter build windows --release   # build\windows\x64\runner\Release\
 flutter build linux --release     # build/linux/x64/release/bundle/ (build/linux/arm64/... on arm64 machines)
 ```

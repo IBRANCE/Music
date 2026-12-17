@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         提交前请先搜索一下有没有相同的 Issue。插件（音乐源）本身的问题请找插件作者。
-        安全问题请不要公开提交，见 [SECURITY.zh-CN.md](https://github.com/qier222/YesPlayMusic/blob/main/SECURITY.zh-CN.md)。
+        安全问题请不要公开提交，见 [SECURITY.zh-CN.md](https://github.com/IBRANCE/Music/blob/main/SECURITY.zh-CN.md)。
   - type: input
     id: version
     attributes:

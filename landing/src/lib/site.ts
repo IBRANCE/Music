@@ -1,8 +1,11 @@
-// Google Analytics 4 measurement ID for the landing page
-export const gaMeasurementId = 'G-QNV2Z238M3';
+// Google Analytics 4 measurement ID for the landing page.
+// Empty by default: no analytics script is loaded. A maintainer may set their own GA4 ID here.
+export const gaMeasurementId = '';
 
-const repository = 'qier222/YesPlayMusic';
+const repository = 'IBRANCE/Music';
 export const repo = `https://github.com/${repository}`;
+// Upstream project this is a community fork of. Used for attribution only.
+export const upstream = 'https://github.com/qier222/YesPlayMusic';
 
 const suffixes = {
   mac: '-macos.dmg',
@@ -27,7 +30,7 @@ export async function fetchLatestRelease(request: typeof fetch = fetch): Promise
     const downloads: LatestRelease['downloads'] = {};
     for (const key of Object.keys(suffixes) as DownloadPackage[]) {
       const asset = assets.find(a =>
-        typeof a?.name === 'string' && a.name.startsWith('YesPlayMusic-') &&
+        typeof a?.name === 'string' && a.name.startsWith('Music-') &&
         a.name.endsWith(suffixes[key]) && typeof a.browser_download_url === 'string' &&
         a.browser_download_url.startsWith(`${repo}/releases/download/`),
       );
@@ -46,7 +49,6 @@ export const links = {
     zh: `${repo}/blob/main/docs/plugins.zh-CN.md`,
     en: `${repo}/blob/main/docs/plugins.md`,
   },
-  pluginTopic: 'https://github.com/topics/yesplaymusic-plugin',
   changelog: `${repo}/blob/main/CHANGELOG.md`,
   issues: `${repo}/issues/new/choose`,
 };

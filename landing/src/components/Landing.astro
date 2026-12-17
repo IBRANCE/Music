@@ -5,7 +5,7 @@ import LangMenu from './LangMenu';
 import Carousel from './Carousel';
 import DownloadModal from './DownloadModal';
 import { languages, pathOf, t, type Lang } from '../i18n';
-import { links } from '../lib/site';
+import { links, upstream } from '../lib/site';
 
 import appIcon from '../assets/app-icon.webp';
 import jellyfin from '../assets/plugins/jellyfin.webp';
@@ -52,7 +52,7 @@ const sources = [
   { name: 'Plex', img: plex },
   { name: 'Emby', img: emby },
   { name: 'Subsonic', img: subsonic },
-  { name: d.hero.morePlugins, icon: 'plus', more: true, href: links.pluginTopic },
+  { name: d.hero.morePlugins, icon: 'plus', more: true, href: links.plugins[lang] },
 ];
 const slides = shots.slides.map((s, k) => ({
   src: s.src, width: s.width, height: s.height, alt: d.hero.slides[k],
@@ -75,7 +75,7 @@ const pluginJson = `{
   <header class="nav">
     <a class="brand" href={pathOf(lang)}>
       <img src={appIcon.src} width="36" height="36" alt="" />
-      <span>YesPlayMusic</span>
+      <span>Music</span>
     </a>
     <nav class="nav-right">
       <LangMenu client:idle current={lang} items={langItems} />
@@ -140,7 +140,7 @@ const pluginJson = `{
           <div class="now-widget" aria-hidden="true">
             <div class="now-top">
               <img src={coverMoonRiver.src} width="52" height="52" alt="" loading="lazy" />
-              <div><strong>Moon River</strong><span>Frank Ocean · YesPlayMusic</span></div>
+              <div><strong>Moon River</strong><span>Frank Ocean · Music</span></div>
             </div>
             <div class="now-progress"><i></i></div>
             <div class="now-controls">
@@ -192,7 +192,7 @@ const pluginJson = `{
           <h3>{d.plugins.browse.title}</h3>
           <p>{d.plugins.browse.body}</p>
           <ol class="steps">{d.plugins.browse.steps.map((s) => <li>{s}</li>)}</ol>
-          <a class="btn btn-white" href={links.pluginTopic}><Icon name="github" size={18} />{d.plugins.browse.cta}</a>
+          <a class="btn btn-white" href={links.plugins[lang]}><Icon name="github" size={18} />{d.plugins.browse.cta}</a>
         </article>
         <article class="card path">
           <p class="eyebrow">{d.plugins.develop.label}</p>
@@ -228,7 +228,10 @@ const pluginJson = `{
   </main>
 
   <footer class="footer">
-    <span>YesPlayMusic · {d.footer.license}</span>
+    <div class="footer-credit">
+      <span>Music · {d.footer.license}</span>
+      <a href={upstream}>{d.footer.upstream}</a>
+    </div>
     <nav>
       {d.footer.links.map((l, k) => <a href={footerLinks[k]}>{l}</a>)}
       <LangMenu client:visible current={lang} items={langItems} up />

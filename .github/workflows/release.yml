@@ -61,7 +61,7 @@ jobs:
             suffix: -x64
     env:
       MACOS_ARCH: ${{ matrix.arch }}
-      MACOS_APP: build/macos/packages/${{ matrix.arch }}/YesPlayMusic.app
+      MACOS_APP: build/macos/packages/${{ matrix.arch }}/Music.app
       MACOS_SUFFIX: ${{ matrix.suffix }}
       VERSION: ${{ needs.version.outputs.version }}
       BUILD: ${{ needs.version.outputs.build }}
@@ -88,7 +88,7 @@ jobs:
         if: env.SPARKLE_PUBLIC_KEY != '' && env.SPARKLE_PRIVATE_KEY != ''
         run: |
           /usr/libexec/PlistBuddy -c "Add :SUPublicEDKey string $SPARKLE_PUBLIC_KEY" macos/Runner/Info.plist
-          echo "define=--dart-define=YPM_SPARKLE=true" >> "$GITHUB_OUTPUT"
+          echo "define=--dart-define=MUSIC_SPARKLE=true" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: scripts/build-macos.sh "$MACOS_ARCH" --build-name "$VERSION" --build-number "$BUILD" ${{ steps.sparkle.outputs.define }}
@@ -125,16 +125,16 @@ jobs:
           mkdir -p dist "$RUNNER_TEMP/dmg"
           APP="$MACOS_APP"
           # Sparkle update archive.
-          ditto -c -k --sequesterRsrc --keepParent "$APP" "dist/YesPlayMusic-$VERSION-macos${MACOS_SUFFIX}.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "dist/Music-$VERSION-macos${MACOS_SUFFIX}.zip"
           # Downloadable disk image with the app and Applications shortcut.
           cp -R "$APP" "$RUNNER_TEMP/dmg/"
           ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
-          hdiutil create -volname YesPlayMusic -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO "dist/YesPlayMusic-$VERSION-macos${MACOS_SUFFIX}.dmg"
+          hdiutil create -volname Music -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO "dist/Music-$VERSION-macos${MACOS_SUFFIX}.dmg"
 
       - name: Sign and notarize the dmg
         if: env.MACOS_CERTIFICATE_P12 != '' && env.APPLE_API_KEY_P8 != ''
         run: |
-          DMG="dist/YesPlayMusic-$VERSION-macos${MACOS_SUFFIX}.dmg"
+          DMG="dist/Music-$VERSION-macos${MACOS_SUFFIX}.dmg"
           codesign --force --timestamp --sign "$MACOS_SIGNING_IDENTITY" "$DMG"
           xcrun notarytool submit "$DMG" --key "$RUNNER_TEMP/key.p8" \
             --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID" --wait
@@ -143,7 +143,7 @@ jobs:
       - name: Appcast
         if: steps.sparkle.outcome == 'success'
         run: |
-          ZIP="dist/YesPlayMusic-$VERSION-macos${MACOS_SUFFIX}.zip"
+          ZIP="dist/Music-$VERSION-macos${MACOS_SUFFIX}.zip"
           printf '%s' "$SPARKLE_PRIVATE_KEY" > "$RUNNER_TEMP/sparkle.key"
           SIG=$(macos/Pods/Sparkle/bin/sign_update --ed-key-file "$RUNNER_TEMP/sparkle.key" "$ZIP" | sed -E 's/.*(sparkle:edSignature="[^"]+").*/\1/')
           rm "$RUNNER_TEMP/sparkle.key"
@@ -188,7 +188,7 @@ jobs:
         run: |
           printf '%s\n' "$WINDOWS_DSA_PUBLIC_KEY" > dsa_pub.pem
           printf '\nDSAPub DSAPEM "../../dsa_pub.pem"\n' >> windows/runner/Runner.rc
-          echo "define=--dart-define=YPM_SPARKLE=true" >> "$GITHUB_OUTPUT"
+          echo "define=--dart-define=MUSIC_SPARKLE=true" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: flutter build windows --release --build-name "$VERSION" --build-number "$BUILD" ${{ steps.sparkle.outputs.define }}
@@ -200,12 +200,12 @@ jobs:
           ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           [ -x "$ISCC" ] || choco install innosetup --no-progress -y
           "$ISCC" "//DAppVersion=$VERSION" "//DSourceDir=$REL" windows/packaging/installer.iss
-          (cd build/windows/x64/runner/Release && 7z a -tzip "$GITHUB_WORKSPACE/dist/YesPlayMusic-$VERSION-windows-x64-portable.zip" .)
+          (cd build/windows/x64/runner/Release && 7z a -tzip "$GITHUB_WORKSPACE/dist/Music-$VERSION-windows-x64-portable.zip" .)
 
       - name: Appcast
         if: steps.sparkle.outcome == 'success'
         run: |
-          EXE="dist/YesPlayMusic-$VERSION-windows-x64-setup.exe"
+          EXE="dist/Music-$VERSION-windows-x64-setup.exe"
           printf '%s\n' "$WINDOWS_DSA_PRIVATE_KEY" > "$RUNNER_TEMP/dsa_priv.pem"
           # WinSparkle 的 DSA 签名：对文件的 SHA-1 再做 DSA(SHA-1) 签名
           SIG=$(openssl dgst -sha1 -binary < "$EXE" | openssl dgst -sha1 -sign "$RUNNER_TEMP/dsa_priv.pem" | openssl enc -base64 -A)
@@ -257,9 +257,9 @@ jobs:
       - name: Package
         run: |
           mkdir -p dist
-          DIR="YesPlayMusic-$VERSION-linux-${{ matrix.arch }}"
+          DIR="Music-$VERSION-linux-${{ matrix.arch }}"
           cp -r "build/linux/${{ matrix.arch }}/release/bundle" "$DIR"
-          cp linux/packaging/yesplaymusic.desktop linux/packaging/yesplaymusic.png "$DIR/"
+          cp linux/packaging/music.desktop linux/packaging/music.png "$DIR/"
           tar -czf "dist/$DIR.tar.gz" "$DIR"
 
       - uses: actions/upload-artifact@v4
@@ -319,4 +319,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$TAG" dist/* --draft --verify-tag \
-            --title "YesPlayMusic $VERSION" --notes-file notes.md
+            --title "Music $VERSION" --notes-file notes.md

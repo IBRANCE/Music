@@ -92,7 +92,7 @@ class WindowsMediaSession::Impl {
   Impl(HWND window, flutter::BinaryMessenger* messenger,
        StateCallback on_state_changed)
       : window_(window),
-        channel_(messenger, "yesplaymusic/media",
+        channel_(messenger, "music/media",
                  &flutter::StandardMethodCodec::GetInstance()),
         on_state_changed_(std::move(on_state_changed)),
         queue_(std::make_shared<CommandQueue>()) {

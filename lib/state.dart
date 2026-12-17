@@ -37,6 +37,7 @@ import 'plugin/plugin_source.dart';
 import 'system.dart';
 import 'theme.dart';
 import 'ui.dart' show showToast;
+import 'user_dirs.dart';
 import 'version.dart' show compareVersions;
 import 'web_sign_in.dart';
 
@@ -308,26 +309,18 @@ class AppState extends ChangeNotifier {
   /// would read and write the user's real prefs.json and player.json (e.g. switching the current source to a fake test source).
   static final String? _testRoot =
       Platform.environment['FLUTTER_TEST'] == 'true'
-      ? Directory.systemTemp.createTempSync('ypm_test_').path
+      ? Directory.systemTemp.createTempSync('music_test_').path
       : null;
 
   static String _cacheDir() {
     if (_testRoot case final t?) return p.join(t, 'cache');
-    final env = Platform.environment;
-    if (Platform.isMacOS && _home.isNotEmpty) {
-      return p.join(_home, 'Library', 'Caches', 'YesPlayMusic');
-    }
-    if (Platform.isWindows && (env['LOCALAPPDATA'] ?? '').isNotEmpty) {
-      return p.join(env['LOCALAPPDATA']!, 'YesPlayMusic', 'Cache');
-    }
-    if (Platform.isLinux && _home.isNotEmpty) {
-      final xdg = env['XDG_CACHE_HOME'] ?? '';
-      return p.join(
-        xdg.isNotEmpty ? xdg : p.join(_home, '.cache'),
-        'YesPlayMusic',
-      );
-    }
-    return p.join(Directory.systemTemp.path, 'YesPlayMusic');
+    return appCacheDir(
+      name: dirName,
+      os: Platform.operatingSystem,
+      home: _home,
+      env: Platform.environment,
+      temp: Directory.systemTemp.path,
+    );
   }
 
   /// Local music is being scanned. While scanning, an empty library doesn't show the empty state, avoiding a flash at launch.
@@ -550,20 +543,31 @@ class AppState extends ChangeNotifier {
   /// Plugins that failed to load: directory → reason.
   Map<String, String> pluginErrors = const {};
 
-  /// App data directory: ~/Library/Application Support/YesPlayMusic on macOS.
+  /// App data directory: ~/Library/Application Support/Music on macOS.
   static String supportDir() {
     if (_testRoot case final t?) return p.join(t, 'support');
-    if (Platform.isMacOS) {
-      return p.join(_home, 'Library', 'Application Support', 'YesPlayMusic');
-    }
-    if (Platform.isWindows) {
-      return p.join(Platform.environment['APPDATA'] ?? _home, 'YesPlayMusic');
-    }
-    final xdg = Platform.environment['XDG_DATA_HOME'] ?? '';
-    return p.join(
-      xdg.isNotEmpty ? xdg : p.join(_home, '.local', 'share'),
-      'YesPlayMusic',
+    return appDataDir(
+      name: dirName,
+      os: Platform.operatingSystem,
+      home: _home,
+      env: Platform.environment,
     );
+  }
+
+  /// Moves the data and cache directories left by the pre-rename 'YesPlayMusic'
+  /// build to their new names, once, before anything creates the new ones.
+  /// Best effort: if the move fails the app starts with fresh directories.
+  /// Skipped under `flutter test`, which must never touch the user's data.
+  static void migrateLegacyDirs() {
+    if (_testRoot != null) return;
+    for (final (from, to) in legacyMigrations(
+      os: Platform.operatingSystem,
+      home: _home,
+      env: Platform.environment,
+      temp: Directory.systemTemp.path,
+    )) {
+      migrateLegacyDir(from, to);
+    }
   }
 
   static String pluginsDir() => p.join(supportDir(), 'plugins');

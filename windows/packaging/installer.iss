@@ -7,24 +7,24 @@
 #ifndef SourceDir
   #define SourceDir "..\..\build\windows\x64\runner\Release"
 #endif
-#define AppUserModelId "0xTangerine.YesPlayMusic"
+#define AppUserModelId "0xTangerine.Music"
 
 [Setup]
 AppId={{6F2C3E2A-6E1B-4C55-9C2A-3D2B0E9A7B10}
-AppName=YesPlayMusic
+AppName=Music
 AppVersion={#AppVersion}
 AppPublisher=0xTangerine
-AppPublisherURL=https://github.com/qier222/YesPlayMusic
-AppSupportURL=https://github.com/qier222/YesPlayMusic/issues
-AppUpdatesURL=https://github.com/qier222/YesPlayMusic/releases
-DefaultDirName={autopf}\YesPlayMusic-3
-DefaultGroupName=YesPlayMusic
+AppPublisherURL=https://github.com/IBRANCE/Music
+AppSupportURL=https://github.com/IBRANCE/Music/issues
+AppUpdatesURL=https://github.com/IBRANCE/Music/releases
+DefaultDirName={autopf}\Music-3
+DefaultGroupName=Music
 DisableProgramGroupPage=yes
 LicenseFile=..\..\LICENSE
 OutputDir=..\..\dist
-OutputBaseFilename=YesPlayMusic-{#AppVersion}-windows-x64-setup
+OutputBaseFilename=Music-{#AppVersion}-windows-x64-setup
 SetupIconFile=..\runner\resources\app_icon.ico
-UninstallDisplayIcon={app}\YesPlayMusic.exe
+UninstallDisplayIcon={app}\Music.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -43,12 +43,12 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\YesPlayMusic"; Filename: "{app}\YesPlayMusic.exe"; AppUserModelID: "{#AppUserModelId}"
-Name: "{autodesktop}\YesPlayMusic"; Filename: "{app}\YesPlayMusic.exe"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
+Name: "{autoprograms}\Music"; Filename: "{app}\Music.exe"; AppUserModelID: "{#AppUserModelId}"
+Name: "{autodesktop}\Music"; Filename: "{app}\Music.exe"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#AppUserModelId}"; ValueType: string; ValueName: "DisplayName"; ValueData: "YesPlayMusic"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#AppUserModelId}"; ValueType: string; ValueName: "DisplayName"; ValueData: "Music"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\{#AppUserModelId}"; ValueType: string; ValueName: "IconUri"; ValueData: "{app}\data\flutter_assets\assets\app_icon.png"; Flags: uninsdeletekey
 
 [Run]
-Filename: "{app}\YesPlayMusic.exe"; Description: "{cm:LaunchProgram,YesPlayMusic}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Music.exe"; Description: "{cm:LaunchProgram,Music}"; Flags: nowait postinstall skipifsilent

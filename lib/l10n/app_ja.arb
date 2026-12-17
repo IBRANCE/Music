@@ -205,7 +205,6 @@
   "sourceNotFound": "この音楽ソースが見つかりません",
 
   "pluginsLoadedToast": "{count} 個のプラグインを読み込みました",
-  "pluginFind": "プラグインを探す",
   "pluginInstallTitle": "プラグインをインストール",
   "pluginTabInstalled": "インストール済み",
   "pluginTabOfficial": "公式プラグイン",

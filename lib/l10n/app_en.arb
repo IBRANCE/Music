@@ -205,7 +205,6 @@
   "sourceNotFound": "Music source not found",
 
   "pluginsLoadedToast": "Loaded {count} plugins",
-  "pluginFind": "Find Plugins",
   "pluginInstallTitle": "Install Plugin",
   "pluginTabInstalled": "Installed",
   "pluginTabOfficial": "Official",

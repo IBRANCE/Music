@@ -5,8 +5,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:yesplaymusic/music/models.dart';
-import 'package:yesplaymusic/plugin/plugin_source.dart';
+import 'package:music/music/models.dart';
+import 'package:music/plugin/plugin_source.dart';
 
 import '../test/plugin/fixture.dart';
 

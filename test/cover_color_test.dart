@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/cover_color.dart';
+import 'package:music/cover_color.dart';
 
 String hex(Color c) => '#${c.toARGB32().toRadixString(16).substring(2)}';
 

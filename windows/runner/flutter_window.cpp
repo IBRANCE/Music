@@ -63,7 +63,7 @@ std::wstring TruncateUtf16(std::wstring text, size_t max_chars) {
 
 std::wstring FormatTrackText(const MediaPlaybackState& state,
                              size_t max_chars) {
-  if (!state.active || state.title.empty()) return L"YesPlayMusic";
+  if (!state.active || state.title.empty()) return L"Music";
   std::wstring full = state.artist.empty()
                           ? state.title
                           : state.title + L" - " + state.artist;
@@ -139,7 +139,7 @@ bool FlutterWindow::OnCreate() {
 
   window_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          flutter_controller_->engine()->messenger(), "yesplaymusic/window",
+          flutter_controller_->engine()->messenger(), "music/window",
           &flutter::StandardMethodCodec::GetInstance());
   window_channel_->SetMethodCallHandler(
       [this](const flutter::MethodCall<flutter::EncodableValue>& call,

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/cache/swr.dart';
+import 'package:music/cache/swr.dart';
 
 void main() {
   late Directory tmp;

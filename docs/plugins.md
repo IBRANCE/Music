@@ -2,13 +2,13 @@
 
 English | [简体中文](plugins.zh-CN.md)
 
-YesPlayMusic ships with no online music service. Apart from local music, all music sources come from plugins. A plugin is a folder with a `plugin.json` manifest and a JavaScript module. The app runs plugins in its built-in QuickJS engine and shows the features provided by their exported functions.
+Music ships with no online music service. Apart from local music, all music sources come from plugins. A plugin is a folder with a `plugin.json` manifest and a JavaScript module. The app runs plugins in its built-in QuickJS engine and shows the features provided by their exported functions.
 
 The plugin protocol uses MyGo Music's field names, so existing MyGo plugins need few changes to port.
 
 > Security: plugins can access declared websites and local app channels, read and write their own data directory, and start local programs if the user allows it. Only install plugins you trust. See [SECURITY.md](../SECURITY.md).
 
-This guide follows `main`. Unreleased interfaces include `host.pid`, `host.ipc`, `host.files`, `testConnection`, scrobbling and playback-state callbacks, and the ReplayGain fields on `AudioStream`. When targeting 3.0.0, see the [3.0.0 plugin guide](https://github.com/qier222/YesPlayMusic/blob/v3.0.0/docs/plugins.md) (in Chinese).
+This guide follows `main`. Unreleased interfaces include `host.pid`, `host.ipc`, `host.files`, `testConnection`, scrobbling and playback-state callbacks, and the ReplayGain fields on `AudioStream`. When targeting 3.0.0, see the [3.0.0 plugin guide](https://github.com/IBRANCE/Music/blob/v3.0.0/docs/plugins.md) (in Chinese).
 
 ## Contents
 
@@ -71,9 +71,9 @@ Put the folder in the plugin directory (see the next section; Settings → Plugi
 
 | System | Plugin directory | Plugin data |
 | --- | --- | --- |
-| macOS | `~/Library/Application Support/YesPlayMusic/plugins/<id>/` | `~/Library/Application Support/YesPlayMusic/plugin-data/<id>/` |
-| Windows | `%APPDATA%\YesPlayMusic\plugins\<id>\` | `%APPDATA%\YesPlayMusic\plugin-data\<id>\` |
-| Linux | `$XDG_DATA_HOME/YesPlayMusic/plugins/<id>/` (defaults to `~/.local/share/...`) | `$XDG_DATA_HOME/YesPlayMusic/plugin-data/<id>/` |
+| macOS | `~/Library/Application Support/Music/plugins/<id>/` | `~/Library/Application Support/Music/plugin-data/<id>/` |
+| Windows | `%APPDATA%\Music\plugins\<id>\` | `%APPDATA%\Music\plugin-data\<id>\` |
+| Linux | `$XDG_DATA_HOME/Music/plugins/<id>/` (defaults to `~/.local/share/...`) | `$XDG_DATA_HOME/Music/plugin-data/<id>/` |
 
 You can symlink the plugin folder into place during development. Folders whose names start with `.` are ignored.
 
@@ -351,7 +351,7 @@ The app follows Last.fm's listening rules: tracks under 30 seconds don't count. 
 
 Errors are ignored and aren't shown to the user. If you want to queue listens during network failures and retry later, use `host.storage`.
 
-Here is a minimal plugin for [ListenBrainz](https://listenbrainz.org). The official [ListenBrainz plugin](https://github.com/qier222/ypm-plugin-listenbrainz) also supports self-hosted servers and retries after network failures. Enter your [User token](https://listenbrainz.org/settings/) in the plugin settings.
+Here is a minimal plugin for [ListenBrainz](https://listenbrainz.org). The upstream project's [ListenBrainz plugin](https://github.com/qier222/ypm-plugin-listenbrainz) also supports self-hosted servers and retries after network failures. Enter your [User token](https://listenbrainz.org/settings/) in the plugin settings.
 
 `plugin.json`
 
@@ -380,7 +380,7 @@ async function submit(type, track, listenedAt) {
       release_name: track.album?.name || undefined,
       additional_info: {
         duration_ms: track.duration || undefined,
-        submission_client: "YesPlayMusic",
+        submission_client: "Music",
       },
     },
   };
@@ -398,7 +398,7 @@ export const scrobble = ({ track, startedAt }) =>
   submit("single", track, Math.floor(Date.parse(startedAt) / 1000));
 ```
 
-For Last.fm: starting December 1, 2026, the API key holder needs Last.fm Pro. The **plugin author** pays if they own the key; users don't need their own Pro subscription in that case. Use `host.crypto.md5` to calculate the `api_sig` signature. The official [Last.fm plugin](https://github.com/qier222/ypm-plugin-lastfm) is an example that asks users to supply their own API key.
+For Last.fm: starting December 1, 2026, the API key holder needs Last.fm Pro. The **plugin author** pays if they own the key; users don't need their own Pro subscription in that case. Use `host.crypto.md5` to calculate the `api_sig` signature. The upstream project's [Last.fm plugin](https://github.com/qier222/ypm-plugin-lastfm) is an example that asks users to supply their own API key.
 
 ## Data structures
 
@@ -565,8 +565,8 @@ Plugins stuck in an infinite loop are stopped. The reason is shown in Settings.
 ## Debugging
 
 - The app prints `console.*` output to stdout with the plugin ID. Launch the app from a terminal to see it:
-  - macOS: `/Applications/YesPlayMusic.app/Contents/MacOS/YesPlayMusic`
-  - Windows: run `YesPlayMusic.exe` in PowerShell
-  - Linux: run `yesplaymusic` in a terminal
+  - macOS: `/Applications/Music.app/Contents/MacOS/Music`
+  - Windows: run `Music.exe` in PowerShell
+  - Linux: run `music` in a terminal
 - After changing plugin code, click Reload in Settings → Plugins.
 - Load failures (invalid `plugin.json`, syntax errors in the entry module, an unmet `minAppVersion`, etc.) are shown on the plugin card in Settings.

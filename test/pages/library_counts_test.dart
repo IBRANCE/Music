@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/data.dart';
-import 'package:yesplaymusic/pages/coverflow.dart';
-import 'package:yesplaymusic/pages/library.dart';
-import 'package:yesplaymusic/state.dart';
+import 'package:music/data.dart';
+import 'package:music/pages/coverflow.dart';
+import 'package:music/pages/library.dart';
+import 'package:music/state.dart';
 
 import 'pages_smoke_test.dart' show appFor, prepareEnv;
 

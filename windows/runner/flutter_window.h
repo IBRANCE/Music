@@ -36,7 +36,7 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<TaskbarControls> taskbar_controls_;
   std::unique_ptr<WindowsMediaSession> media_session_;
 
-  // "yesplaymusic/window": drag, caption buttons and their state. The title
+  // "music/window": drag, caption buttons and their state. The title
   // bar is drawn by Flutter; see WindowButtons in lib/shell.dart.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> window_channel_;
 
@@ -52,7 +52,7 @@ class FlutterWindow : public Win32Window {
   bool keep_running_ = false;
   bool tray_added_ = false;
   MediaPlaybackState playback_state_;
-  std::wstring tray_tip_ = L"YesPlayMusic";
+  std::wstring tray_tip_ = L"Music";
   std::wstring tray_show_label_ = L"Show window";
   std::wstring tray_quit_label_ = L"Quit";
   std::wstring tray_play_label_ = L"Play";

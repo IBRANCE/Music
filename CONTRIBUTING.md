@@ -1,4 +1,4 @@
-# Contributing to YesPlayMusic
+# Contributing to Music
 
 English | [简体中文](CONTRIBUTING.zh-CN.md)
 
@@ -7,7 +7,8 @@ Thanks for helping out. Pull requests are welcome, from small fixes and translat
 ## Before you start
 
 - **Bugs and small fixes**: open a pull request directly. If there's an issue for it, link it.
-- **New features or larger changes**: open an [issue](https://github.com/qier222/YesPlayMusic/issues/new/choose) first so we can agree on the approach before you spend time on it.
+- **New features or larger changes**: open an [issue](https://github.com/IBRANCE/Music/issues/new/choose) first so we can agree on the approach before you spend time on it.
+- **Upstream vs this fork**: Music is a community fork of YesPlayMusic by qier222, so some fixes belong in the upstream project instead. See [docs/fork.md](docs/fork.md) for which repository a change should go to.
 - **Music sources**: the app has no built-in online source. Support for a new service belongs in a plugin in its own repository, not in this one. See [docs/plugins.md](docs/plugins.md). If a plugin needs something the host doesn't provide yet, open a "Plugin API" issue.
 - **Security issues**: don't open a public issue or PR. Report them privately; see [SECURITY.md](SECURITY.md).
 
@@ -16,8 +17,8 @@ Thanks for helping out. Pull requests are welcome, from small fixes and translat
 You need Flutter 3.50 or later. Platform requirements are listed under [Building from source](README.md#building-from-source).
 
 ```sh
-git clone https://github.com/qier222/YesPlayMusic.git
-cd YesPlayMusic
+git clone https://github.com/IBRANCE/Music.git
+cd Music
 flutter pub get
 flutter run -d macos   # or windows / linux
 ```
@@ -56,4 +57,4 @@ type(scope): summary
 
 ## License
 
-YesPlayMusic is licensed under [GPL-3.0](LICENSE). By submitting a pull request, you agree that your contribution is released under the same license.
+Music is licensed under [GPL-3.0](LICENSE). It is a community fork of YesPlayMusic, Copyright (c) qier222 and contributors, which is distributed under the same license. By submitting a pull request, you agree that your contribution is released under GPL-3.0 as well.

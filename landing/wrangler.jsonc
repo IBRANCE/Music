@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "yesplaymusic-landing",
+  "name": "music-landing",
   "compatibility_date": "2026-11-01",
   // Static site plus a tiny Worker that only redirects / to /zh/ or /en/ by language
   "main": "./worker/index.js",
@@ -9,5 +9,7 @@
     "binding": "ASSETS",
     "run_worker_first": ["/"]
   },
-  "routes": [{ "pattern": "yesplaymusic.0xtangerine.com", "custom_domain": true }]
+  // Custom domain: add music.0xtangerine.com to this Worker in the Cloudflare dashboard
+  // (Workers & Pages -> the worker -> Settings -> Domains & Routes) before running `wrangler deploy`.
+  "routes": [{ "pattern": "music.0xtangerine.com", "custom_domain": true }]
 }

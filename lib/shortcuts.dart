@@ -348,7 +348,7 @@ class AppMenuBar extends StatelessWidget {
     return PlatformMenuBar(
       menus: [
         PlatformMenu(
-          label: 'YesPlayMusic',
+          label: 'Music',
           menus: [
             const PlatformMenuItemGroup(
               members: [

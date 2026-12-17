@@ -1,7 +1,7 @@
 import 'dart:ffi';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/updater.dart';
+import 'package:music/updater.dart';
 
 void main() {
   test('Intel 与 Apple Silicon 使用独立更新源，保留原 ARM 更新地址', () {

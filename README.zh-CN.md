@@ -1,13 +1,13 @@
 <div align="center">
 
-# YesPlayMusic
+# Music
 
 **高颜值的桌面音乐播放器，音乐源由插件提供**
 
 macOS · Windows · Linux
 
-[![Release](https://img.shields.io/github/v/release/qier222/YesPlayMusic?style=flat-square&color=D6B0FA)](https://github.com/qier222/YesPlayMusic/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/qier222/YesPlayMusic/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/qier222/YesPlayMusic/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/IBRANCE/Music?style=flat-square&color=D6B0FA)](https://github.com/IBRANCE/Music/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/IBRANCE/Music/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/IBRANCE/Music/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-8FE3C0?style=flat-square)](./LICENSE)
 
 [English](README.md) | 简体中文
@@ -16,23 +16,25 @@ macOS · Windows · Linux
 
 </div>
 
+> **关于这个 fork。** Music 是 [YesPlayMusic 3.0](https://github.com/qier222/YesPlayMusic) 的社区 fork，原项目由 qier222 创作，按 GPL-3.0 授权。本项目与上游作者没有隶属或背书关系，「YesPlayMusic」及相关商标归其各自所有者。fork 关系、商标归属和协议义务见 [docs/fork.md](docs/fork.md)。
+
 ## 这是什么
 
-YesPlayMusic 3.0 是用 Flutter 从头重写的桌面音乐播放器。
-旧版 Electron 的代码在 [`1.x` 分支](https://github.com/qier222/YesPlayMusic/tree/1.x)。
+Music 是用 Flutter 从头重写的桌面音乐播放器，延续上游项目 YesPlayMusic（由 qier222 创作）的 3.0 代码线。
+3.0 之前的 Electron 版本属于上游项目的历史，不在本仓库里。
 
 它本身**不内置任何在线音乐服务**：开箱即可播放本地音乐，在线曲库、歌单、歌词、评论等都由插件提供。插件跑在应用内置的沙箱里，能访问哪些网站、连接哪些本机应用通道、启动哪些程序，都要在插件清单里声明。
 
 ## 下载
 
-在 [Releases](https://github.com/qier222/YesPlayMusic/releases/latest) 页面下载对应系统的安装包：
+在 [Releases](https://github.com/IBRANCE/Music/releases/latest) 页面下载对应系统的安装包：
 
 | 系统              | 文件                                        | 说明                                                                        |
 | ----------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| macOS 12+（Apple Silicon） | `YesPlayMusic-<版本>-macos.dmg` | M 系列芯片 |
-| macOS 12+（Intel） | `YesPlayMusic-<版本>-macos-x64.dmg` | 3.0.0 未提供 |
-| Windows 10/11 x64 | `-windows-x64-setup.exe` 或 `-portable.zip` | 安装包没有代码签名，SmartScreen 提示时点「更多信息 → 仍要运行」             |
-| Linux x64 / arm64 | `-linux-x64.tar.gz` 或 `-linux-arm64.tar.gz` | 需要系统装有 libmpv：`sudo apt install libmpv2`（较旧的发行版是 `libmpv1`） |
+| macOS 12+（Apple Silicon） | `Music-<版本>-macos.dmg` | M 系列芯片 |
+| macOS 12+（Intel） | `Music-<版本>-macos-x64.dmg` | 3.0.0 未提供 |
+| Windows 10/11 x64 | `Music-<版本>-windows-x64-setup.exe` 或 `Music-<版本>-windows-x64-portable.zip` | 安装包没有代码签名，SmartScreen 提示时点「更多信息 → 仍要运行」 |
+| Linux x64 / arm64 | `Music-<版本>-linux-x64.tar.gz` 或 `Music-<版本>-linux-arm64.tar.gz` | 需要系统装有 libmpv：`sudo apt install libmpv2`（较旧的发行版是 `libmpv1`） |
 
 3.0.0 没有 Intel Mac 或 Linux arm64 安装包；`main` 分支的发布工作流已支持这两种架构。
 
@@ -81,7 +83,7 @@ macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和�
 
 ## 安装插件
 
-**官方插件**
+**上游插件**
 
 | 插件     | 适用于                                                       |
 | -------- | ------------------------------------------------------------ |
@@ -94,9 +96,11 @@ macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和�
 | ListenBrainz | 把听歌记录上报到 ListenBrainz 或兼容的自建服务（尚未发布） |
 | Discord | 在 Discord 个人资料上显示正在听的歌（尚未发布） |
 
-**第三方插件**：在 GitHub 上搜索 [`yesplaymusic-plugin`](https://github.com/topics/yesplaymusic-plugin) topic。发布插件时也请给仓库加上这个 topic。
+这些插件由上游项目维护，按第三方插件的方式安装。
 
-**安装方法**：设置 → 插件 → 安装插件。官方插件点一下就能装；第三方插件粘贴 GitHub 仓库、Release 或 .zip 链接，也可以从本地文件夹安装。如果插件提供音乐源，装好后点击或右键左下角头像即可切换。
+**第三方插件**：在 GitHub 上搜索上游插件生态的 [`yesplaymusic-plugin`](https://github.com/topics/yesplaymusic-plugin) topic。发布插件时也请给仓库加上这个 topic。
+
+**安装方法**：设置 → 插件 → 安装插件。上表中的插件点一下就能从上游仓库装好；其他第三方插件可以粘贴 GitHub 仓库、Release 或 .zip 链接，也可以从本地文件夹安装。如果插件提供音乐源，装好后点击或右键左下角头像即可切换。
 
 **安全**：安装插件等于在本机运行别人写的代码，请只安装信任的插件。应用对插件做的限制见 [SECURITY.zh-CN.md](SECURITY.zh-CN.md)，主要有：
 
@@ -109,7 +113,7 @@ macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和�
 
 一个插件就是一份 `plugin.json` 加一个 JavaScript 模块，导出哪些函数，应用就显示哪些功能。
 
-首页和发现页由插件自己组织：应用内置了多种组件（特殊模式卡片、横向卡片架、歌曲翻页网格、排行榜、卡片网格），插件可以自由组合。需要其他形态的组件，请[提 Issue](https://github.com/qier222/YesPlayMusic/issues/new/choose)。
+首页和发现页由插件自己组织：应用内置了多种组件（特殊模式卡片、横向卡片架、歌曲翻页网格、排行榜、卡片网格），插件可以自由组合。需要其他形态的组件，请[提 Issue](https://github.com/IBRANCE/Music/issues/new/choose)。
 
 完整接口见 [插件开发指南](docs/plugins.zh-CN.md)。
 
@@ -120,20 +124,20 @@ macOS 和 Windows 正式版分别用 Sparkle 和 WinSparkle 更新；Linux 和�
 ```json
 {
   "mcpServers": {
-    "yesplaymusic": { "url": "http://127.0.0.1:18888/mcp" }
+    "music": { "url": "http://127.0.0.1:18888/mcp" }
   }
 }
 ```
 
-只支持 stdio 的客户端可以用仓库里的 `bin/ypm_mcp_bridge.dart` 桥接，设置页里能一键复制配置。
+只支持 stdio 的客户端可以用仓库里的 `bin/music_mcp_bridge.dart` 桥接，设置页里能一键复制配置。
 
 ## 从源码构建
 
 需要 Flutter 3.50 或更新的版本（Dart 3.14，用 Build Hooks 编译内置的 QuickJS）。
 
 ```sh
-git clone https://github.com/qier222/YesPlayMusic.git
-cd YesPlayMusic
+git clone https://github.com/IBRANCE/Music.git
+cd Music
 flutter pub get
 flutter run -d macos      # 或 windows / linux
 flutter test
@@ -149,9 +153,9 @@ Linux arm64 上请参照 [CI](.github/workflows/ci.yml) 从 Git 标签安装 Flu
 
 ## 反馈
 
-- 问题和建议请提 [Issue](https://github.com/qier222/YesPlayMusic/issues/new/choose)。
+- 问题和建议请提 [Issue](https://github.com/IBRANCE/Music/issues/new/choose)。
 - 安全问题请私下报告，见 [SECURITY.zh-CN.md](SECURITY.zh-CN.md)。
 
 ## 协议
 
-[GPL-3.0](LICENSE)。使用的第三方组件及其协议见 [THIRD_PARTY_NOTICES.zh-CN.md](THIRD_PARTY_NOTICES.zh-CN.md)，版本变化见 [CHANGELOG.md](CHANGELOG.md)。
+[GPL-3.0](LICENSE)。Music 是 YesPlayMusic 的社区 fork，上游版权归 qier222 及贡献者所有，同样按 GPL-3.0 发布。使用的第三方组件及其协议见 [THIRD_PARTY_NOTICES.zh-CN.md](THIRD_PARTY_NOTICES.zh-CN.md)，版本变化见 [CHANGELOG.md](CHANGELOG.md)。

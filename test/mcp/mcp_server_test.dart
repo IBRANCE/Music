@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/data.dart';
-import 'package:yesplaymusic/mcp/config.dart';
-import 'package:yesplaymusic/mcp/mcp_server.dart';
-import 'package:yesplaymusic/music/models.dart' as m;
-import 'package:yesplaymusic/music/source.dart';
-import 'package:yesplaymusic/state.dart';
-import 'package:yesplaymusic/version.dart';
+import 'package:music/data.dart';
+import 'package:music/mcp/config.dart';
+import 'package:music/mcp/mcp_server.dart';
+import 'package:music/music/models.dart' as m;
+import 'package:music/music/source.dart';
+import 'package:music/state.dart';
+import 'package:music/version.dart';
 
 class _FakeSource extends Source {
   _FakeSource({required String id, required String name, required this.ops})
@@ -144,7 +144,7 @@ void main() {
   test(
     'get_now_playing includes the local cover only when requested',
     () async {
-      final temp = Directory.systemTemp.createTempSync('ypm_mcp_cover_');
+      final temp = Directory.systemTemp.createTempSync('music_mcp_cover_');
       addTearDown(() => temp.deleteSync(recursive: true));
       final file = File.fromUri(temp.uri.resolve('cover.png'));
       final png = File('assets/app_icon.png').readAsBytesSync();
@@ -230,8 +230,8 @@ void main() {
           'search_music',
           'play_tracks',
           'manage_queue',
-          'ypm_discover_tools',
-          'ypm_call_tool',
+          'music_discover_tools',
+          'music_call_tool',
         ]),
       );
       // Lazy tools must not appear in tools/list initially
@@ -273,7 +273,7 @@ void main() {
     },
   );
 
-  test('ypm_discover_tools unlocks tools, sends SSE list_changed, and ypm_call_tool invokes them', () async {
+  test('music_discover_tools unlocks tools, sends SSE list_changed, and music_call_tool invokes them', () async {
     final init = await _rpc(client, port, {
       'jsonrpc': '2.0',
       'id': 1,
@@ -293,13 +293,13 @@ void main() {
       }
     });
 
-    // Discover the lyrics category via ypm_discover_tools
+    // Discover the lyrics category via music_discover_tools
     final disc = await _rpc(client, port, {
       'jsonrpc': '2.0',
       'id': 2,
       'method': 'tools/call',
       'params': {
-        'name': 'ypm_discover_tools',
+        'name': 'music_discover_tools',
         'arguments': {'category': 'lyrics'},
       },
     }, sessionId: sid);
@@ -331,13 +331,13 @@ void main() {
     };
     expect(names2, contains('get_lyrics'));
 
-    // Call the lazy tool get_lyrics via ypm_call_tool
+    // Call the lazy tool get_lyrics via music_call_tool
     final call = await _rpc(client, port, {
       'jsonrpc': '2.0',
       'id': 4,
       'method': 'tools/call',
       'params': {
-        'name': 'ypm_call_tool',
+        'name': 'music_call_tool',
         'arguments': {
           'name': 'get_lyrics',
           'arguments': {'source': 'fake', 'id': 't1', 'format': 'plain'},
@@ -371,8 +371,8 @@ void main() {
       };
       expect(names, contains('get_lyrics'));
       expect(names, contains('list_playlists'));
-      expect(names, isNot(contains('ypm_discover_tools')));
-      expect(names, isNot(contains('ypm_call_tool')));
+      expect(names, isNot(contains('music_discover_tools')));
+      expect(names, isNot(contains('music_call_tool')));
       // The fake source doesn't support Op.comments, so get_comments isn't exposed
       expect(names, isNot(contains('get_comments')));
     },
@@ -408,14 +408,14 @@ void main() {
     };
     expect(
       uris,
-      containsAll(['ypm://now-playing', 'ypm://queue', 'ypm://sources']),
+      containsAll(['music://now-playing', 'music://queue', 'music://sources']),
     );
 
     final read = await _rpc(client, port, {
       'jsonrpc': '2.0',
       'id': 2,
       'method': 'resources/read',
-      'params': {'uri': 'ypm://sources'},
+      'params': {'uri': 'music://sources'},
     });
     final text =
         (((read.body!['result'] as Map)['contents'] as List).first
@@ -578,7 +578,7 @@ void main() {
       'jsonrpc': '2.0',
       'id': 1,
       'method': 'resources/read',
-      'params': {'uri': 'ypm://nope'},
+      'params': {'uri': 'music://nope'},
     });
     expect((r.body!['error'] as Map)['code'], -32602);
   });
@@ -632,7 +632,7 @@ void main() {
       'jsonrpc': '2.0',
       'id': 1,
       'method': 'ping',
-    }, sessionId: 'ypm_old');
+    }, sessionId: 'music_old');
     expect(stale.status, HttpStatus.notFound);
     expect(server.sessionCount, 0);
 
@@ -650,15 +650,15 @@ void main() {
       'jsonrpc': '2.0',
       'id': 1,
       'method': 'initialize',
-    }, sessionId: 'ypm_old');
+    }, sessionId: 'music_old');
     expect(init.status, HttpStatus.ok);
-    expect(init.sessionId, isNot('ypm_old'));
+    expect(init.sessionId, isNot('music_old'));
     expect(server.sessionCount, 1);
 
     // Notification channel: 400 without a session, 404 for an unknown session
     for (final (sid, code) in [
       (null, HttpStatus.badRequest),
-      ('ypm_old', HttpStatus.notFound),
+      ('music_old', HttpStatus.notFound),
     ]) {
       final req = await client.getUrl(Uri.parse('http://127.0.0.1:$port/mcp'));
       if (sid != null) req.headers.set('Mcp-Session-Id', sid);
@@ -704,7 +704,7 @@ void main() {
   test('bridge: App 重启后旧会话 404，桥接自动重新 initialize', () async {
     final bridge = await Process.start('dart', [
       'run',
-      'bin/ypm_mcp_bridge.dart',
+      'bin/music_mcp_bridge.dart',
       '--port',
       '$port',
       '--no-auto-launch',

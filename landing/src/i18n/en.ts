@@ -2,7 +2,7 @@ import type zh from './zh';
 
 const en: typeof zh = {
   htmlLang: 'en',
-  title: 'YesPlayMusic — Your music deserves a better-looking player',
+  title: 'Music — Your music deserves a better-looking player',
   description: 'A desktop music player that looks the part. Local files, media servers, plugins: all your music in one place. For macOS, Windows and Linux.',
   nav: { download: 'Download' },
   hero: {
@@ -36,14 +36,14 @@ const en: typeof zh = {
   plugins: {
     label: 'PLUGINS',
     title: 'Bring your own library',
-    body: 'YesPlayMusic doesn’t come with a streaming service. Each plugin adds a new source, and that source powers Home, Search, albums and playlists.',
+    body: 'Music doesn’t come with a streaming service. Each plugin adds a new source, and that source powers Home, Search, albums and playlists.',
     official: 'Official plugins',
     browse: {
       label: 'FOR LISTENERS',
       title: 'Find plugins',
-      body: 'Official plugins are one click away in the app. Community plugins live on GitHub under the yesplaymusic-plugin topic.',
+      body: 'Official plugins are one click away in the app. Third-party plugins are published on GitHub, or you can paste a repo or release link to install one.',
       steps: ['Open Settings → Plugins → Install Plugin', 'Paste a GitHub repo, release or .zip link', 'Pick it under Music Source in the same screen'],
-      cta: 'Browse on GitHub',
+      cta: 'See how to install',
     },
     develop: {
       label: 'FOR DEVELOPERS',
@@ -66,9 +66,13 @@ const en: typeof zh = {
       { name: 'Product name', body: 'One line about what it does and who it’s for', href: '#' },
     ],
   },
-  footer: { license: 'Open source under GPL-3.0', links: ['GitHub', 'Plugin guide', 'Changelog', 'Feedback'] },
+  footer: {
+    license: 'Open source under GPL-3.0',
+    links: ['GitHub', 'Plugin guide', 'Changelog', 'Feedback'],
+    upstream: 'YesPlayMusic is the upstream project. This is its GPL-3.0 fork.',
+  },
   modal: {
-    title: 'Download YesPlayMusic',
+    title: 'Download Music',
     pickOs: 'Choose your platform',
     pickWin: 'Installer or portable?',
     pickLinux: 'Which architecture?',

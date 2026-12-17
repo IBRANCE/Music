@@ -1,6 +1,6 @@
 export default {
   htmlLang: 'zh-CN',
-  title: 'YesPlayMusic — 好看的播放器，放你自己的音乐',
+  title: 'Music — 好看的播放器，放你自己的音乐',
   description: '高颜值的桌面音乐播放器。本地文件、媒体服务器、第三方插件，你的歌都在这里。支持 macOS、Windows 和 Linux。',
   nav: { download: '下载' },
   hero: {
@@ -34,14 +34,14 @@ export default {
   plugins: {
     label: 'PLUGINS',
     title: '接上你自己的曲库',
-    body: '播放器本身不内置任何在线音乐服务。装一个插件就多一个音乐源，首页、搜索、专辑和歌单都由它提供。',
+    body: 'Music 本身不内置任何在线音乐服务。装一个插件就多一个音乐源，首页、搜索、专辑和歌单都由它提供。',
     official: '官方插件',
     browse: {
       label: 'FOR LISTENERS',
       title: '浏览插件',
-      body: '官方插件在应用里点一下就能装；第三方插件发布在 GitHub，带 yesplaymusic-plugin 标签。',
+      body: '官方插件在应用里点一下就能装；第三方插件发布在 GitHub，也可以直接粘贴仓库或 Release 链接安装。',
       steps: ['设置 → 插件 → 安装插件', '粘贴 GitHub 仓库、Release 或 .zip 链接', '在 设置 → 插件 的「音乐来源」里选中它'],
-      cta: '在 GitHub 浏览插件',
+      cta: '查看安装方法',
     },
     develop: {
       label: 'FOR DEVELOPERS',
@@ -64,9 +64,13 @@ export default {
       { name: '产品名称', body: '一句话介绍这个产品做什么、给谁用', href: '#' },
     ],
   },
-  footer: { license: '以 GPL-3.0 协议开源', links: ['GitHub', '插件开发指南', '更新日志', '反馈问题'] },
+  footer: {
+    license: '以 GPL-3.0 协议开源',
+    links: ['GitHub', '插件开发指南', '更新日志', '反馈问题'],
+    upstream: 'YesPlayMusic 是上游项目，本项目为其 GPL-3.0 fork',
+  },
   modal: {
-    title: '下载 YesPlayMusic',
+    title: '下载 Music',
     pickOs: '选择系统',
     pickWin: '选择安装方式',
     pickLinux: '选择架构',

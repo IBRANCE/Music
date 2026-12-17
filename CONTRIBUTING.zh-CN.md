@@ -2,12 +2,13 @@
 
 [English](CONTRIBUTING.md) | 简体中文
 
-感谢你参与 YesPlayMusic！从小修复、翻译到新功能，都欢迎提交 Pull Request。
+感谢你参与 Music！从小修复、翻译到新功能，都欢迎提交 Pull Request。
 
 ## 开始之前
 
 - **Bug 和小修复**：可以直接提交 Pull Request。有对应的 Issue 时请附上链接。
-- **新功能或较大的改动**：先开一个 [Issue](https://github.com/qier222/YesPlayMusic/issues/new/choose)，讨论好做法再动手。
+- **新功能或较大的改动**：先开一个 [Issue](https://github.com/IBRANCE/Music/issues/new/choose)，讨论好做法再动手。
+- **改上游还是改这里**：Music 是 qier222 创作的 YesPlayMusic 的社区 fork，有些修复更适合提到上游。什么改动提到哪个仓库，见 [docs/fork.md](docs/fork.md)。
 - **音乐源**：应用不内置在线音乐源。接入新服务应在独立仓库里做成插件，不要加到本仓库。见[插件开发指南](docs/plugins.zh-CN.md)。如果插件需要宿主尚未提供的能力，请开一个「Plugin API」Issue。
 - **安全问题**：不要公开提交 Issue 或 PR，请私下报告。见 [SECURITY.zh-CN.md](SECURITY.zh-CN.md)。
 
@@ -16,8 +17,8 @@
 需要 Flutter 3.50 或更新版本。各平台的要求见[从源码构建](README.zh-CN.md#从源码构建)。
 
 ```sh
-git clone https://github.com/qier222/YesPlayMusic.git
-cd YesPlayMusic
+git clone https://github.com/IBRANCE/Music.git
+cd Music
 flutter pub get
 flutter run -d macos   # or windows / linux
 ```
@@ -56,4 +57,4 @@ type(scope): summary
 
 ## 协议
 
-YesPlayMusic 按 [GPL-3.0](LICENSE) 发布。提交 Pull Request 即表示你同意按相同协议发布你的贡献。
+Music 按 [GPL-3.0](LICENSE) 发布。它是 YesPlayMusic 的社区 fork，上游版权归 qier222 及贡献者所有，同样按 GPL-3.0 分发。提交 Pull Request 即表示你同意按相同协议发布你的贡献。

@@ -648,9 +648,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pluginFind => 'Buscar plugins';
-
-  @override
   String get pluginInstallTitle => 'Instalar plugin';
 
   @override

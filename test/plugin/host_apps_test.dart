@@ -4,9 +4,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:yesplaymusic/plugin/manifest.dart';
-import 'package:yesplaymusic/plugin/process.dart';
-import 'package:yesplaymusic/plugin/runtime.dart';
+import 'package:music/plugin/manifest.dart';
+import 'package:music/plugin/process.dart';
+import 'package:music/plugin/runtime.dart';
 
 const _js = r'''
 export async function run({ command, args, input }) {

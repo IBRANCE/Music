@@ -205,7 +205,6 @@
   "sourceNotFound": "Источник музыки не найден",
 
   "pluginsLoadedToast": "Загружено плагинов: {count}",
-  "pluginFind": "Найти плагины",
   "pluginInstallTitle": "Установить плагин",
   "pluginTabInstalled": "Установленные",
   "pluginTabOfficial": "Официальные",

@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/data.dart';
-import 'package:yesplaymusic/music/models.dart' as m;
-import 'package:yesplaymusic/music/source.dart';
-import 'package:yesplaymusic/state.dart';
+import 'package:music/data.dart';
+import 'package:music/music/models.dart' as m;
+import 'package:music/music/source.dart';
+import 'package:music/state.dart';
 
 /// Songs with no matching source: _sync fails right away when fetching the URL, without creating a playback engine.
 Track _t(String id) => Track.of(

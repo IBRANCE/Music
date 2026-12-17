@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/l10n/l10n.dart';
+import 'package:music/l10n/l10n.dart';
 
 void main() {
   test('所有 9 种语言均可正常加载且关键文案非空', () {

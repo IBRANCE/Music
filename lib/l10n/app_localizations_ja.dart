@@ -630,9 +630,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pluginFind => 'プラグインを探す';
-
-  @override
   String get pluginInstallTitle => 'プラグインをインストール';
 
   @override

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/pages/artist_cloud_layout.dart';
-import 'package:yesplaymusic/state.dart';
+import 'package:music/pages/artist_cloud_layout.dart';
+import 'package:music/state.dart';
 
 void main() {
   test('empty artist cloud has no bubbles or height', () {

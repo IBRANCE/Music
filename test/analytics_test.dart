@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/analytics.dart';
-import 'package:yesplaymusic/state.dart';
+import 'package:music/analytics.dart';
+import 'package:music/state.dart';
 
 void main() {
   test('统计里的页面只有种类，不带 id 和参数', () {

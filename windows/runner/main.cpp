@@ -10,8 +10,8 @@
 
 namespace {
 
-constexpr wchar_t kAppUserModelId[] = L"0xTangerine.YesPlayMusic";
-constexpr wchar_t kAppDisplayName[] = L"YesPlayMusic";
+constexpr wchar_t kAppUserModelId[] = L"0xTangerine.Music";
+constexpr wchar_t kAppDisplayName[] = L"Music";
 
 std::wstring ExecutableDir() {
   std::wstring path(MAX_PATH, L'\0');
@@ -87,7 +87,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   Win32Window::Point origin(10, 10);
   // 界面按 1440 × 900 设计，最小尺寸见 FlutterWindow::MessageHandler
   Win32Window::Size size(1440, 900);
-  if (!window.Create(L"YesPlayMusic", origin, size)) {
+  if (!window.Create(L"Music", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

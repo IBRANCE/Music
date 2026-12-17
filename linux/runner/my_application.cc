@@ -9,7 +9,7 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
-  // "yesplaymusic/window": settings the window needs from Dart.
+  // "music/window": settings the window needs from Dart.
   FlMethodChannel* window_channel;
   // Settings → "keep running after closing the window". Without a tray icon
   // to come back from, closing minimizes the window instead.
@@ -91,13 +91,13 @@ static void my_application_activate(GApplication* application) {
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
   gtk_window_set_title(window, "Music");
-  // 打包时图标装在 <可执行文件目录>/data/yesplaymusic.png；装进系统的话用主题图标
+  // 打包时图标装在 <可执行文件目录>/data/music.png；装进系统的话用主题图标
   g_autofree gchar* exe = g_file_read_link("/proc/self/exe", nullptr);
   g_autofree gchar* dir = exe ? g_path_get_dirname(exe) : nullptr;
   g_autofree gchar* icon =
-      dir ? g_build_filename(dir, "data", "yesplaymusic.png", nullptr) : nullptr;
+      dir ? g_build_filename(dir, "data", "music.png", nullptr) : nullptr;
   if (icon == nullptr || !gtk_window_set_icon_from_file(window, icon, nullptr)) {
-    gtk_window_set_icon_name(window, "yesplaymusic");
+    gtk_window_set_icon_name(window, "music");
   }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
@@ -125,7 +125,7 @@ static void my_application_activate(GApplication* application) {
   g_clear_object(&self->window_channel);
   self->window_channel = fl_method_channel_new(
       fl_engine_get_binary_messenger(fl_view_get_engine(view)),
-      "yesplaymusic/window", FL_METHOD_CODEC(codec));
+      "music/window", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(self->window_channel,
                                             window_method_cb, self, nullptr);
   g_signal_connect(window, "delete-event", G_CALLBACK(delete_event_cb), self);

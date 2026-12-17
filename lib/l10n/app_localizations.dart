@@ -1269,12 +1269,6 @@ abstract class AppLocalizations {
   /// **'已加载 {count} 个插件'**
   String pluginsLoadedToast(int count);
 
-  /// No description provided for @pluginFind.
-  ///
-  /// In zh, this message translates to:
-  /// **'查找插件'**
-  String get pluginFind;
-
   /// No description provided for @pluginInstallTitle.
   ///
   /// In zh, this message translates to:

@@ -24,12 +24,14 @@ import 'theme.dart';
 
 Future<void> main() async {
   AppBinding.init();
+  // Move user data from the pre-rename 'YesPlayMusic' directories before anything writes the new ones
+  AppState.migrateLegacyDirs();
   // Open the log first so errors during later initialization are recorded too
   AppLog.init(p.join(AppState.supportDir(), 'logs'));
   AppLog.captureErrors();
   AppLog.write(
     'I',
-    'YesPlayMusic $appVersion starting (${Platform.operatingSystem} '
+    'Music $appVersion starting (${Platform.operatingSystem} '
         '${Platform.operatingSystemVersion}）',
   );
   // Network covers etc. also use the system proxy (HttpClient doesn't read macOS proxy settings itself).
@@ -45,7 +47,7 @@ Future<void> main() async {
         .where((a) => a.startsWith('assets/covers/') && a.endsWith('.jpg'))
         .map((a) => a.substring('assets/covers/'.length, a.length - 4)),
   );
-  runApp(const YesPlayMusic());
+  runApp(const MusicApp());
 }
 
 class _AppHttpOverrides extends HttpOverrides {
@@ -56,20 +58,20 @@ class _AppHttpOverrides extends HttpOverrides {
   // User-Agent in the headers only appends to the default value, so replace the client's userAgent instead.
   @override
   HttpClient createHttpClient(SecurityContext? context) {
-    final c = super.createHttpClient(context)..userAgent = 'YesPlayMusic';
+    final c = super.createHttpClient(context)..userAgent = 'Music';
     if (proxy != null) c.findProxy = proxy!.findProxy;
     return c;
   }
 }
 
-class YesPlayMusic extends StatefulWidget {
-  const YesPlayMusic({super.key});
+class MusicApp extends StatefulWidget {
+  const MusicApp({super.key});
 
   @override
-  State<YesPlayMusic> createState() => _YesPlayMusicState();
+  State<MusicApp> createState() => _MusicAppState();
 }
 
-class _YesPlayMusicState extends State<YesPlayMusic> {
+class _MusicAppState extends State<MusicApp> {
   final state = AppState();
   late int _swatch = state.swatch;
   late String _lang = state.lang;

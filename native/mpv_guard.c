@@ -10,14 +10,14 @@
 // token 是 media_kit NativeReferenceHolder 的缓冲区：512 个 mpv_handle* 槽位。
 
 #if defined(_WIN32)
-__declspec(dllexport) void ypm_mpv_detach_all(void *token) { (void)token; }
+__declspec(dllexport) void music_mpv_detach_all(void *token) { (void)token; }
 #else
 #include <dlfcn.h>
 #include <stdint.h>
 
 typedef void (*set_wakeup_fn)(void *ctx, void (*cb)(void *), void *d);
 
-__attribute__((visibility("default"))) void ypm_mpv_detach_all(void *token) {
+__attribute__((visibility("default"))) void music_mpv_detach_all(void *token) {
   if (token == 0) return;
   set_wakeup_fn set_wakeup =
       (set_wakeup_fn)dlsym(RTLD_DEFAULT, "mpv_set_wakeup_callback");

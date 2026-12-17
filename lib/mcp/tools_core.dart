@@ -135,7 +135,7 @@ List<McpTool> buildCoreTools() => [
     core: true,
     readOnly: false,
     idempotent: false,
-    description: 'Control YesPlayMusic playback: play, pause, toggle, next, prev, seek (seconds), seek_by (delta seconds), volume (0.0-1.0), mute, shuffle, or repeat.',
+    description: 'Control Music playback: play, pause, toggle, next, prev, seek (seconds), seek_by (delta seconds), volume (0.0-1.0), mute, shuffle, or repeat.',
     inputSchema: const {
       'type': 'object',
       'properties': {
@@ -588,16 +588,16 @@ List<McpTool> buildCoreTools() => [
   ),
   // ── Lazy meta tools ──
   McpTool(
-    name: 'ypm_discover_tools',
+    name: 'music_discover_tools',
     category: 'meta',
     core: true,
     meta: true,
     readOnly: true,
     idempotent: true,
     description:
-        'Discover additional YesPlayMusic MCP tools on demand (lazy loading). '
+        'Discover additional Music MCP tools on demand (lazy loading). '
         'Filter by category (lyrics, playlist, library, discovery, radio, comments, sources, navigation) '
-        'or keyword query. Discovered tools are unlocked for this session and can be called directly or via ypm_call_tool.',
+        'or keyword query. Discovered tools are unlocked for this session and can be called directly or via music_call_tool.',
     inputSchema: const {
       'type': 'object',
       'properties': {
@@ -644,14 +644,14 @@ List<McpTool> buildCoreTools() => [
     ),
   ),
   McpTool(
-    name: 'ypm_call_tool',
+    name: 'music_call_tool',
     category: 'meta',
     core: true,
     meta: true,
     readOnly: false,
     idempotent: false,
     description:
-        'Invoke any lazy-loaded YesPlayMusic tool by name after discovering it via ypm_discover_tools. '
+        'Invoke any lazy-loaded Music tool by name after discovering it via music_discover_tools. '
         'Useful for clients that do not dynamically refresh tools/list.',
     inputSchema: const {
       'type': 'object',
@@ -672,8 +672,8 @@ List<McpTool> buildCoreTools() => [
     handler: (args, ctx) async {
       final name = _str(args, 'name');
       if (name.isEmpty) throw ArgumentError('name is required.');
-      if (name == 'ypm_call_tool') {
-        throw ArgumentError('Cannot recursively invoke ypm_call_tool.');
+      if (name == 'music_call_tool') {
+        throw ArgumentError('Cannot recursively invoke music_call_tool.');
       }
       final inner = args['arguments'] is Map
           ? (args['arguments'] as Map).cast<String, Object?>()
@@ -681,7 +681,7 @@ List<McpTool> buildCoreTools() => [
       final tool = ctx.registry[name];
       if (tool == null) {
         throw ArgumentError(
-          'Unknown tool "$name". Call ypm_discover_tools first.',
+          'Unknown tool "$name". Call music_discover_tools first.',
         );
       }
       if (!ctx.registry.isAvailable(tool, ctx.app, ctx.config)) {

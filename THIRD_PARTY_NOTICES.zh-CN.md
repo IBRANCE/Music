@@ -2,7 +2,11 @@
 
 [English](THIRD_PARTY_NOTICES.md) | 简体中文
 
-YesPlayMusic 按 GNU 通用公共许可证第 3 版发布（见 [LICENSE](LICENSE)）。应用包含或链接到下列第三方组件，它们仍遵循各自的许可证。
+Music 按 GNU 通用公共许可证第 3 版发布（见 [LICENSE](LICENSE)）。应用包含或链接到下列第三方组件，它们仍遵循各自的许可证。
+
+## 上游项目
+
+Music 是 [YesPlayMusic](https://github.com/qier222/YesPlayMusic) 的社区 fork。YesPlayMusic 的版权归 qier222 及贡献者所有，按 GNU 通用公共许可证第 3 版发布，本 fork 也按同一协议分发。本项目与上游作者没有隶属或背书关系；fork 关系和商标说明见 [docs/fork.md](docs/fork.md)。
 
 ## 随仓库提供
 
@@ -31,4 +35,4 @@ YesPlayMusic 按 GNU 通用公共许可证第 3 版发布（见 [LICENSE](LICENS
 
 ## 商标
 
-YesPlayMusic 不内置任何音乐服务。本仓库或插件中提到的第三方音乐服务名称是其各自所有者的商标，仅用于说明兼容性。
+Music 不内置任何音乐服务。本仓库或插件中提到的第三方音乐服务名称是其各自所有者的商标，仅用于说明兼容性。「YesPlayMusic」是上游项目的名称和商标，归其所有者所有，这里只用来说明本 fork 的来源。

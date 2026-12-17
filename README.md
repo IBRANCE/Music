@@ -1,13 +1,13 @@
 <div align="center">
 
-# YesPlayMusic
+# Music
 
 **A good-looking desktop music player, with music sources provided by plugins**
 
 macOS · Windows · Linux
 
-[![Release](https://img.shields.io/github/v/release/qier222/YesPlayMusic?style=flat-square&color=D6B0FA)](https://github.com/qier222/YesPlayMusic/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/qier222/YesPlayMusic/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/qier222/YesPlayMusic/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/IBRANCE/Music?style=flat-square&color=D6B0FA)](https://github.com/IBRANCE/Music/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/IBRANCE/Music/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/IBRANCE/Music/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-8FE3C0?style=flat-square)](./LICENSE)
 
 English | [简体中文](README.zh-CN.md)
@@ -16,27 +16,29 @@ English | [简体中文](README.zh-CN.md)
 
 </div>
 
+> **About this fork.** Music is a community fork of [YesPlayMusic 3.0](https://github.com/qier222/YesPlayMusic), originally created by qier222 and released under GPL-3.0. This project is not affiliated with or endorsed by the upstream author, and "YesPlayMusic" and any related marks belong to their respective owners. See [docs/fork.md](docs/fork.md) for the fork relationship, trademarks and license obligations.
+
 ## What is this
 
-YesPlayMusic 3.0 is a desktop music player rewritten from scratch in Flutter.
-The old Electron version is on the [`1.x` branch](https://github.com/qier222/YesPlayMusic/tree/1.x).
+Music is a desktop music player rewritten from scratch in Flutter. It continues the 3.0 line of YesPlayMusic, the upstream project created by qier222.
+The pre-3.0 Electron implementation belongs to the upstream project's history and is not part of this repository.
 
 It **ships with no online music service**: it plays local music out of the box, and online catalogs, playlists, lyrics, comments and so on all come from plugins. Plugins run in a sandbox built into the app; their manifests declare which websites, local app channels and programs they can access.
 
 ## Download
 
-Download the package for your system from [Releases](https://github.com/qier222/YesPlayMusic/releases/latest):
+Download the package for your system from [Releases](https://github.com/IBRANCE/Music/releases/latest):
 
 | System            | File                                          | Notes                                                                                      |
 | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| macOS 12+ (Apple Silicon) | `YesPlayMusic-<version>-macos.dmg` | M-series chips |
-| macOS 12+ (Intel) | `YesPlayMusic-<version>-macos-x64.dmg` | Not available in 3.0.0 |
-| Windows 10/11 x64 | `-windows-x64-setup.exe` or `-portable.zip`   | The installer is not code-signed; if SmartScreen warns, click "More info → Run anyway"     |
-| Linux x64 / arm64 | `-linux-x64.tar.gz` or `-linux-arm64.tar.gz`  | Requires libmpv: `sudo apt install libmpv2` (`libmpv1` on older distributions)             |
+| macOS 12+ (Apple Silicon) | `Music-<version>-macos.dmg` | M-series chips |
+| macOS 12+ (Intel) | `Music-<version>-macos-x64.dmg` | Not available in 3.0.0 |
+| Windows 10/11 x64 | `Music-<version>-windows-x64-setup.exe` or `Music-<version>-windows-x64-portable.zip` | The installer is not code-signed; if SmartScreen warns, click "More info → Run anyway" |
+| Linux x64 / arm64 | `Music-<version>-linux-x64.tar.gz` or `Music-<version>-linux-arm64.tar.gz` | Requires libmpv: `sudo apt install libmpv2` (`libmpv1` on older distributions) |
 
 The 3.0.0 release does not include Intel Mac or Linux arm64 packages. The release workflow on `main` now supports both.
 
-The official macOS and Windows builds use Sparkle and WinSparkle for updates. On Linux and in source builds without these updaters, new versions are shown in Settings → About.
+The macOS and Windows packages use Sparkle and WinSparkle for updates. On Linux and in source builds without these updaters, new versions are shown in Settings → About.
 
 ## Features
 
@@ -81,7 +83,7 @@ On `main` (not yet released): gapless playback, ReplayGain volume normalization,
 
 ## Installing plugins
 
-**Official plugins**
+**Upstream plugins**
 
 | Plugin   | For                                                                  |
 | -------- | -------------------------------------------------------------------- |
@@ -94,9 +96,11 @@ On `main` (not yet released): gapless playback, ReplayGain volume normalization,
 | ListenBrainz | Scrobbling to ListenBrainz and compatible servers (unreleased) |
 | Discord | Show what you're listening to on your Discord profile (unreleased) |
 
-**Third-party plugins**: search GitHub for the [`yesplaymusic-plugin`](https://github.com/topics/yesplaymusic-plugin) topic. Please add this topic to your repository when you publish a plugin.
+These are maintained in the upstream project's plugin repositories and are installed as third-party plugins.
 
-**How to install**: Settings → Plugins → Install Plugin. Official plugins install with one click; for third-party plugins, paste a GitHub repository, Release or .zip link, or install from a local folder. If the plugin provides a music source, click or right-click the avatar in the bottom-left corner to switch to it.
+**Third-party plugins**: search GitHub for the [`yesplaymusic-plugin`](https://github.com/topics/yesplaymusic-plugin) topic from the upstream plugin ecosystem. Please add this topic to your repository when you publish a plugin.
+
+**How to install**: Settings → Plugins → Install Plugin. The plugins in the table above install with one click from their upstream repositories; for other third-party plugins, paste a GitHub repository, Release or .zip link, or install from a local folder. If the plugin provides a music source, click or right-click the avatar in the bottom-left corner to switch to it.
 
 **Security**: installing a plugin means running someone else's code on your computer, so only install plugins you trust. The restrictions the app places on plugins are described in [SECURITY.md](SECURITY.md); the main ones are:
 
@@ -109,7 +113,7 @@ On `main` (not yet released): gapless playback, ReplayGain volume normalization,
 
 A plugin is a `plugin.json` plus a JavaScript module; the app shows whatever features the exported functions provide.
 
-Plugins lay out their own Home and Explore pages: the app has several built-in components (special-mode cards, horizontal card shelves, paged song grids, charts, card grids) that plugins can combine freely. If you need a different kind of component, please [open an issue](https://github.com/qier222/YesPlayMusic/issues/new/choose).
+Plugins lay out their own Home and Explore pages: the app has several built-in components (special-mode cards, horizontal card shelves, paged song grids, charts, card grids) that plugins can combine freely. If you need a different kind of component, please [open an issue](https://github.com/IBRANCE/Music/issues/new/choose).
 
 See the [plugin development guide](docs/plugins.md) for the full API.
 
@@ -120,20 +124,20 @@ The app has a built-in MCP server that lets AI agents such as Claude and Cursor 
 ```json
 {
   "mcpServers": {
-    "yesplaymusic": { "url": "http://127.0.0.1:18888/mcp" }
+    "music": { "url": "http://127.0.0.1:18888/mcp" }
   }
 }
 ```
 
-Clients that only support stdio can use the `bin/ypm_mcp_bridge.dart` bridge in this repository; the settings page can copy the configuration for you.
+Clients that only support stdio can use the `bin/music_mcp_bridge.dart` bridge in this repository; the settings page can copy the configuration for you.
 
 ## Building from source
 
 Requires Flutter 3.50 or later (Dart 3.14, which uses Build Hooks to compile the bundled QuickJS).
 
 ```sh
-git clone https://github.com/qier222/YesPlayMusic.git
-cd YesPlayMusic
+git clone https://github.com/IBRANCE/Music.git
+cd Music
 flutter pub get
 flutter run -d macos      # or windows / linux
 flutter test
@@ -149,9 +153,9 @@ On Linux arm64, install Flutter from its Git tag as [CI does](.github/workflows/
 
 ## Feedback
 
-- Report problems and suggestions in [Issues](https://github.com/qier222/YesPlayMusic/issues/new/choose).
+- Report problems and suggestions in [Issues](https://github.com/IBRANCE/Music/issues/new/choose).
 - Report security issues privately; see [SECURITY.md](SECURITY.md).
 
 ## License
 
-[GPL-3.0](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); see [CHANGELOG.md](CHANGELOG.md) for version history (in Chinese).
+[GPL-3.0](LICENSE). Music is a community fork of YesPlayMusic, Copyright (c) qier222 and contributors, which is released under the same license. Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); see [CHANGELOG.md](CHANGELOG.md) for version history (in Chinese).

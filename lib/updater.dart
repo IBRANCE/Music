@@ -1,6 +1,6 @@
 // Update checks.
 //
-// Official macOS / Windows releases (built with --dart-define=YPM_SPARKLE=true) use
+// Official macOS / Windows releases (built with --dart-define=MUSIC_SPARKLE=true) use
 // Sparkle / WinSparkle: periodic background checks, with download, signature verification, install and relaunch in system dialogs.
 // Otherwise (Linux, self-built versions) check the latest Release on GitHub, and when there's a new version
 // show it in Settings → About; clicking opens the download page.
@@ -20,8 +20,8 @@ import 'state.dart';
 import 'system.dart';
 import 'version.dart';
 
-const _repo = 'qier222/YesPlayMusic';
-const _sparkle = bool.fromEnvironment('YPM_SPARKLE');
+const _repo = 'IBRANCE/Music';
+const _sparkle = bool.fromEnvironment('MUSIC_SPARKLE');
 
 /// Intel uses a separate feed; Apple Silicon keeps the existing feed URL.
 String appcastFileName(Abi abi) => switch (abi) {
@@ -143,7 +143,7 @@ class Updater extends ChangeNotifier {
     final proxy = systemProxy();
     final http = HttpClient()
       ..connectionTimeout = const Duration(seconds: 15)
-      ..userAgent = 'YesPlayMusic/$appVersion';
+      ..userAgent = 'Music/$appVersion';
     if (proxy != null) http.findProxy = proxy.findProxy;
     try {
       final req = await http.getUrl(

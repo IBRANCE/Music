@@ -2,10 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yesplaymusic/data.dart';
-import 'package:yesplaymusic/l10n/l10n.dart';
-import 'package:yesplaymusic/pages/library.dart';
-import 'package:yesplaymusic/state.dart';
+import 'package:music/data.dart';
+import 'package:music/l10n/l10n.dart';
+import 'package:music/pages/library.dart';
+import 'package:music/state.dart';
 
 import 'pages_smoke_test.dart' show prepareEnv;
 

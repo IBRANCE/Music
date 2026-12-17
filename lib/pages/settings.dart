@@ -1296,10 +1296,7 @@ class _StorageState extends State<_Storage> {
 
 // ───────────── Plugin settings page (Sketch final "v31 / 设置 · 插件（卡片）") ─────────────
 
-const _docsUrl =
-    'https://github.com/qier222/YesPlayMusic/blob/main/docs/plugins.md';
-const _findPluginsUrl =
-    'https://github.com/search?q=topic%3Ayesplaymusic-plugin&type=repositories';
+const _docsUrl = 'https://github.com/IBRANCE/Music/blob/main/docs/plugins.md';
 
 void _openPluginsDir() {
   final dir = AppState.pluginsDir();
@@ -1396,13 +1393,6 @@ class _PluginsTabState extends State<_PluginsTab> {
               children: [
                 tx(context.l10n.settingsPlugins, 20, w: w700, f: F.semi),
                 const Spacer(),
-                Btn(
-                  label: context.l10n.pluginFind,
-                  icon: 'search',
-                  size: BtnSize.m,
-                  onTap: () => openExternal(_findPluginsUrl),
-                ),
-                const SizedBox(width: 8),
                 Btn(
                   label: context.l10n.pluginInstallTitle,
                   size: BtnSize.m,
@@ -1926,7 +1916,7 @@ class _LocalCard extends StatelessWidget {
         UiBadge(l.sourceBuiltIn),
         if (isCurrent) UiBadge(l.sourceInUse, accented: true),
       ],
-      author: 'YesPlayMusic',
+      author: 'Music',
       description: l.sourceLocalDesc,
       status: (
         icon: 'folder',

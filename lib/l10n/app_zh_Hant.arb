@@ -205,7 +205,6 @@
   "sourceNotFound": "找不到此音樂來源",
 
   "pluginsLoadedToast": "已載入 {count} 個外掛",
-  "pluginFind": "尋找外掛",
   "pluginInstallTitle": "安裝外掛",
   "pluginTabInstalled": "已安裝",
   "pluginTabOfficial": "官方外掛",

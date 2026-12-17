@@ -192,6 +192,8 @@ ul, ol { list-style: none; }
 .footer nav { display: flex; align-items: center; flex-wrap: wrap; gap: 28px; }
 .footer a { color: var(--w64, rgba(255,255,255,.64)); }
 .footer a:hover { color: var(--white); }
+.footer-credit { display: flex; flex-direction: column; gap: 6px; }
+.footer-credit a { font-size: 13px; }
 .footer .nav-item { height: auto; font-size: 14px; line-height: inherit; color: rgba(255,255,255,.64); }
 
 /* 下载弹窗 */

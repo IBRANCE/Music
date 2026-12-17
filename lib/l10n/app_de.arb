@@ -205,7 +205,6 @@
   "sourceNotFound": "Musikquelle nicht gefunden",
 
   "pluginsLoadedToast": "{count} Plugins geladen",
-  "pluginFind": "Plugins suchen",
   "pluginInstallTitle": "Plugin installieren",
   "pluginTabInstalled": "Installiert",
   "pluginTabOfficial": "Offiziell",

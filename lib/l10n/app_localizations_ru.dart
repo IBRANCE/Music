@@ -649,9 +649,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pluginFind => 'Найти плагины';
-
-  @override
   String get pluginInstallTitle => 'Установить плагин';
 
   @override

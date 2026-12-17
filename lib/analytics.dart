@@ -23,8 +23,10 @@ import 'state.dart';
 import 'updater.dart';
 import 'version.dart';
 
-// GA4 data stream measurement ID (G-XXXXXXXXXX)
-const _measurementId = 'G-QY9X326Z43';
+// GA4 data stream measurement ID. Empty means anonymous stats are compiled in
+// but disabled: this fork ships no upstream measurement ID. A maintainer who
+// wants their own stats can set their own ID here (format G-XXXXXXXXXX).
+const _measurementId = '';
 
 /// Event name and parameters.
 typedef AnalyticsEvent = (String, Map<String, Object>);
@@ -313,8 +315,8 @@ class Analytics extends ChangeNotifier {
       if (ul.isNotEmpty) 'ul': ul,
       if (screenResolution != null && screenResolution.isNotEmpty)
         'sr': screenResolution,
-      'dl': 'https://app.yesplaymusic/',
-      'dt': 'YesPlayMusic',
+      'dl': 'https://github.com/IBRANCE/Music/',
+      'dt': 'Music',
     });
   }
 
