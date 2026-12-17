@@ -577,5 +577,19 @@
   "sleepCustomAction": "開始",
   "toastSleepIn": "{n} 分後に再生を停止します",
   "toastSleepAfterTrack": "この曲の終わりで再生を停止します",
-  "toastSleepOff": "スリープタイマーをオフにしました"
+  "toastSleepOff": "スリープタイマーをオフにしました",
+
+  "navDaily": "毎日のおすすめ",
+  "dailyDescription": "再生履歴、最近よく聴く曲、過去の同じ日にリリースされた曲からローカルライブラリを選曲します。毎日更新されます。",
+  "dailyEmptyTitle": "まだおすすめできる曲がありません",
+  "dailyEmptySub": "ローカル音楽フォルダーを追加すると、毎日 30 曲を選んでおすすめします。",
+  "dailyColReason": "おすすめの理由",
+  "dailyReasonOnThisDay": "過去の今日",
+  "dailyReasonRediscover": "久しぶり",
+  "dailyReasonLiked": "お気に入り",
+  "dailyReasonFavorite": "よく聴く",
+  "dailyReasonNewArrival": "新着",
+  "dailyReasonTrending": "今週のよく聴く曲",
+  "dailyReasonDiscovery": "好みに合う",
+  "dailyReasonRotation": "あなたへ"
 }

@@ -577,5 +577,19 @@
   "sleepCustomAction": "Запустить",
   "toastSleepIn": "Остановка через {n} мин",
   "toastSleepAfterTrack": "Остановка после этого трека",
-  "toastSleepOff": "Таймер сна выключен"
+  "toastSleepOff": "Таймер сна выключен",
+
+  "navDaily": "Подборка дня",
+  "dailyDescription": "Выбрано из локальной библиотеки по истории прослушиваний, недавним повторам и релизам этого дня в прошлые годы. Обновляется каждый день.",
+  "dailyEmptyTitle": "Пока нечего рекомендовать",
+  "dailyEmptySub": "Добавьте папку с локальной музыкой — подборка дня будет выбирать из неё 30 треков.",
+  "dailyColReason": "Почему этот трек",
+  "dailyReasonOnThisDay": "В этот день",
+  "dailyReasonRediscover": "Давно не слушали",
+  "dailyReasonLiked": "Избранное",
+  "dailyReasonFavorite": "Часто слушаете",
+  "dailyReasonNewArrival": "Новинки",
+  "dailyReasonTrending": "Хиты недели",
+  "dailyReasonDiscovery": "В вашем вкусе",
+  "dailyReasonRotation": "Для вас"
 }

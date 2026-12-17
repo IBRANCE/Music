@@ -3410,6 +3410,84 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已关闭睡眠定时'**
   String get toastSleepOff;
+
+  /// Sidebar entry and page title of the daily mix
+  ///
+  /// In zh, this message translates to:
+  /// **'每日推荐'**
+  String get navDaily;
+
+  /// Daily mix page description: where the songs come from
+  ///
+  /// In zh, this message translates to:
+  /// **'按你的聆听记录、最近常听和往年今天发行的歌曲，从本地曲库挑选。每天零点后更新。'**
+  String get dailyDescription;
+
+  /// Daily mix empty state title
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有可以推荐的歌曲'**
+  String get dailyEmptyTitle;
+
+  /// Daily mix empty state hint
+  ///
+  /// In zh, this message translates to:
+  /// **'添加本地音乐文件夹，每日推荐会从这里挑选 30 首。'**
+  String get dailyEmptySub;
+
+  /// Daily mix track list column header, replacing the date a song was added
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐理由'**
+  String get dailyColReason;
+
+  /// Daily mix reason: released on this same day in an earlier year
+  ///
+  /// In zh, this message translates to:
+  /// **'往年今日'**
+  String get dailyReasonOnThisDay;
+
+  /// Daily mix reason: played a lot before, not in months
+  ///
+  /// In zh, this message translates to:
+  /// **'好久没听'**
+  String get dailyReasonRediscover;
+
+  /// Daily mix reason: in the liked songs
+  ///
+  /// In zh, this message translates to:
+  /// **'你喜欢的'**
+  String get dailyReasonLiked;
+
+  /// Daily mix reason: a song or artist played often
+  ///
+  /// In zh, this message translates to:
+  /// **'常听'**
+  String get dailyReasonFavorite;
+
+  /// Daily mix reason: added to the library recently
+  ///
+  /// In zh, this message translates to:
+  /// **'新入库'**
+  String get dailyReasonNewArrival;
+
+  /// Daily mix reason: played a lot in the last two weeks
+  ///
+  /// In zh, this message translates to:
+  /// **'本周热门'**
+  String get dailyReasonTrending;
+
+  /// Daily mix reason: by an artist the listener plays, never played this song
+  ///
+  /// In zh, this message translates to:
+  /// **'合你口味'**
+  String get dailyReasonDiscovery;
+
+  /// Daily mix reason: nothing more specific, part of the day rotation
+  ///
+  /// In zh, this message translates to:
+  /// **'为你挑选'**
+  String get dailyReasonRotation;
 }
 
 class _AppLocalizationsDelegate

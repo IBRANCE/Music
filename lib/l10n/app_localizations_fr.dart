@@ -1975,4 +1975,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get toastSleepOff => 'Minuteur de veille désactivé';
+
+  @override
+  String get navDaily => 'Sélection du jour';
+
+  @override
+  String get dailyDescription =>
+      'Choisie dans votre bibliothèque locale selon vos écoutes, vos titres récents et les sorties du même jour les années passées. Renouvelée chaque jour.';
+
+  @override
+  String get dailyEmptyTitle => 'Rien à recommander pour l\'instant';
+
+  @override
+  String get dailyEmptySub =>
+      'Ajoutez un dossier de musique locale : la sélection quotidienne y prendra 30 titres.';
+
+  @override
+  String get dailyColReason => 'Pourquoi ce titre';
+
+  @override
+  String get dailyReasonOnThisDay => 'Ce jour-là';
+
+  @override
+  String get dailyReasonRediscover => 'Retrouvailles';
+
+  @override
+  String get dailyReasonLiked => 'Vos favoris';
+
+  @override
+  String get dailyReasonFavorite => 'Écoutés souvent';
+
+  @override
+  String get dailyReasonNewArrival => 'Nouveautés';
+
+  @override
+  String get dailyReasonTrending => 'Populaires cette semaine';
+
+  @override
+  String get dailyReasonDiscovery => 'À votre goût';
+
+  @override
+  String get dailyReasonRotation => 'Pour vous';
 }

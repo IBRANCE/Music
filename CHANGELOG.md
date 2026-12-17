@@ -12,6 +12,10 @@
 
 ## [Unreleased]
 
+- 每日推荐：侧边栏新增「每日推荐」，每天从本地曲库挑 30 首，依据聆听记录、最近常听、新入库和往年今天发行的歌曲；当天不变，零点后重算。 / Daily Mix in the sidebar: 30 local songs a day picked from listening history, recent plays, new arrivals and songs released on this day in earlier years. It stays the same for the day and changes after midnight.
+- 本地音乐索引新增完整发行日期（标签里有年月日时），专辑页显示完整的发行日期。 / The local index now keeps full release dates when tags have them, and album pages show the full date.
+- 本地曲库自动补全缺失的专辑封面和发行日期：扫描后用当前插件源（如网易云音乐）按专辑/歌曲匹配，结果存在本地，离线也能用；分小批在后台进行，不阻塞使用。 / Fill in missing album covers and release dates for the local library: after a scan the current plugin source (e.g. Netease) is matched by album/song, results are cached locally and work offline, and the lookups run in small background batches.
+
 - 支持 Intel Mac，提供独立安装包和自动更新。 / Support Intel Macs with a separate installer and automatic updates.
 - 听歌上报：插件可以导出 `nowPlaying` 和 `scrobble`，接入 ListenBrainz、Last.fm 这类听歌记录服务。不管歌来自本地还是哪个插件都会上报，规则沿用 Last.fm（听够一半或 4 分钟）。见 [插件开发指南](https://github.com/qier222/YesPlayMusic/blob/main/docs/plugins.md#听歌上报)。
 - 官方插件新增 Last.fm：用自己的 API key 登录后，把听过的歌记到 Last.fm。从 2026 年 12 月 1 日起 Last.fm 的 API key 需要订阅 Last.fm Pro。

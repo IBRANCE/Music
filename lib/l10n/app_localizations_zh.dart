@@ -1912,6 +1912,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toastSleepOff => '已关闭睡眠定时';
+
+  @override
+  String get navDaily => '每日推荐';
+
+  @override
+  String get dailyDescription => '按你的聆听记录、最近常听和往年今天发行的歌曲，从本地曲库挑选。每天零点后更新。';
+
+  @override
+  String get dailyEmptyTitle => '还没有可以推荐的歌曲';
+
+  @override
+  String get dailyEmptySub => '添加本地音乐文件夹，每日推荐会从这里挑选 30 首。';
+
+  @override
+  String get dailyColReason => '推荐理由';
+
+  @override
+  String get dailyReasonOnThisDay => '往年今日';
+
+  @override
+  String get dailyReasonRediscover => '好久没听';
+
+  @override
+  String get dailyReasonLiked => '你喜欢的';
+
+  @override
+  String get dailyReasonFavorite => '常听';
+
+  @override
+  String get dailyReasonNewArrival => '新入库';
+
+  @override
+  String get dailyReasonTrending => '本周热门';
+
+  @override
+  String get dailyReasonDiscovery => '合你口味';
+
+  @override
+  String get dailyReasonRotation => '为你挑选';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3821,4 +3860,43 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get toastSleepOff => '已關閉睡眠定時';
+
+  @override
+  String get navDaily => '每日推薦';
+
+  @override
+  String get dailyDescription => '依照你的聆聽紀錄、最近常聽與往年今天發行的歌曲，從本機曲庫挑選。每天零點後更新。';
+
+  @override
+  String get dailyEmptyTitle => '還沒有可以推薦的歌曲';
+
+  @override
+  String get dailyEmptySub => '加入本機音樂資料夾，每日推薦會從這裡挑選 30 首。';
+
+  @override
+  String get dailyColReason => '推薦理由';
+
+  @override
+  String get dailyReasonOnThisDay => '往年今日';
+
+  @override
+  String get dailyReasonRediscover => '好久沒聽';
+
+  @override
+  String get dailyReasonLiked => '你喜歡的';
+
+  @override
+  String get dailyReasonFavorite => '常聽';
+
+  @override
+  String get dailyReasonNewArrival => '新加入';
+
+  @override
+  String get dailyReasonTrending => '本週熱門';
+
+  @override
+  String get dailyReasonDiscovery => '合你口味';
+
+  @override
+  String get dailyReasonRotation => '為你挑選';
 }

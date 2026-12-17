@@ -13,6 +13,8 @@ import 'cover_color.dart';
 import 'data.dart';
 import 'l10n/l10n.dart';
 import 'music/artist_photos.dart';
+import 'music/daily.dart';
+import 'music/local/local_meta.dart';
 import 'music/local/local_source.dart';
 import 'music/lrc.dart' as lrc;
 import 'cache/audio_cache.dart';
@@ -58,6 +60,8 @@ class AppState extends ChangeNotifier {
         .then((_) {}, onError: (_) {});
     _restorePlayer();
     _loadSearchHistory();
+    _loadListens();
+    _loadLocalMeta();
     pos.addListener(_savePlayerSoon);
   }
 
@@ -402,6 +406,7 @@ class AppState extends ChangeNotifier {
       cacheDir: _cacheDir(),
       indexFile: p.join(supportDir(), 'library-index.json'),
       forceRescan: force,
+      meta: localMeta,
     );
     _scanSrc = src;
     final sinceNotify = Stopwatch()..start();
@@ -435,6 +440,29 @@ class AppState extends ChangeNotifier {
       unawaited(_loadLyrics(current));
     }
 
+    final out = await _localAlbums(src);
+    if (gen != _scanGen) return false;
+    if (out.isNotEmpty) {
+      final ids = {for (final a in out) a.id};
+      if (!ids.contains(shelfId)) {
+        final playing = track.ref?.album.id ?? '';
+        shelfId = ids.contains(playing) ? playing : out.first.id;
+        _savePrefs({'shelfId': shelfId});
+      }
+    }
+    libraryAlbums = out;
+    _libraries.remove('local');
+    refreshDailyMix();
+    await CoverColors.instance.preload(out.map((a) => a.cover));
+
+    notifyListeners();
+    // Covers and release dates the tags don't have; runs in the background
+    _kickMetaEnrichment(src);
+    return true;
+  }
+
+  /// The local album shelf, with each album's tracks cached for its page.
+  Future<List<Album>> _localAlbums(LocalSource src) async {
     final home = await src.home();
     final found = home.sections.expand((s) => s.albums).toList();
     final out = <Album>[];
@@ -462,21 +490,7 @@ class AppState extends ChangeNotifier {
       final c = a.artist.toLowerCase().compareTo(b.artist.toLowerCase());
       return c != 0 ? c : a.year.compareTo(b.year);
     });
-    if (gen != _scanGen) return false;
-    if (out.isNotEmpty) {
-      final ids = {for (final a in out) a.id};
-      if (!ids.contains(shelfId)) {
-        final playing = track.ref?.album.id ?? '';
-        shelfId = ids.contains(playing) ? playing : out.first.id;
-        _savePrefs({'shelfId': shelfId});
-      }
-    }
-    libraryAlbums = out;
-    _libraries.remove('local');
-    await CoverColors.instance.preload(out.map((a) => a.cover));
-
-    notifyListeners();
-    return true;
+    return out;
   }
 
   // ───── Plugins ─────
@@ -612,6 +626,7 @@ class AppState extends ChangeNotifier {
       _pickStart();
       _schedulePluginUpdates();
     }
+    if (local != null) _kickMetaEnrichment(local!);
     _leaveMissingTabs();
     _direct.clear();
     _scheduleRefresh(const Duration(seconds: 1));
@@ -1939,6 +1954,465 @@ class AppState extends ChangeNotifier {
         .catchError((Object e) => <m.HotSearch>[]);
   }
 
+  // ───── Daily mix ─────
+  // Play history (listens.json) and today's picks (daily.json), both built from
+  // the local library only. See DailyMixer for the scoring.
+
+  static String _listensPath() => p.join(supportDir(), 'listens.json');
+  static String _dailyPath() => p.join(supportDir(), 'daily.json');
+
+  final ListenHistory listens = ListenHistory();
+  Timer? _listensSave;
+  DailyMix? _daily;
+
+  void _loadListens() {
+    try {
+      listens.load(_listensPath());
+    } catch (e) {
+      debugPrint('listens: $e');
+    }
+  }
+
+  void _saveListens() {
+    _listensSave?.cancel();
+    _listensSave = null;
+    try {
+      listens.save(_listensPath());
+    } catch (e) {
+      debugPrint('listens: $e');
+    }
+  }
+
+  /// A song counted as listened: remember it for the daily mix, and write at
+  /// most once every few seconds.
+  void _recordListen(m.Track t, DateTime at, int ms) {
+    listens.add(
+      Listen(
+        key: t.key,
+        title: t.name,
+        artist: t.artists.isEmpty ? '' : t.artists.first.name,
+        album: t.album.name,
+        at: at,
+        seconds: ms ~/ 1000,
+      ),
+    );
+    if (_listensSave?.isActive ?? false) return;
+    _listensSave = Timer(const Duration(seconds: 5), _saveListens);
+  }
+
+  static String _dayKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Today's daily mix, built from the local library and play history.
+  ///
+  /// Null while the local scan hasn't found songs. The day's picks are stored,
+  /// so listening more during the day doesn't reshuffle the mix; it changes at
+  /// midnight, or when the library changed too much for the stored picks.
+  DailyMix? get dailyMix {
+    final src = local;
+    if (src == null || src.entries.isEmpty) return null;
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    final cached = _daily;
+    if (cached != null && cached.date == day) return cached;
+    return _daily = _loadDaily(day, src) ?? _buildDaily(day, src, now);
+  }
+
+  /// Rebuilds today's mix when it's stale; the page also calls this after the
+  /// local scan or folders change.
+  void refreshDailyMix() => _daily = null;
+
+  DailyMix _buildDaily(DateTime day, LocalSource src, DateTime now) {
+    final mix = DailyMixer.build(
+      tracks: [for (final e in src.entries) src.track(e)],
+      listens: listens.all,
+      liked: liked,
+      now: now,
+    );
+    _saveDaily(mix);
+    return mix;
+  }
+
+  /// The stored picks for [day], if the day matches and enough songs still exist.
+  DailyMix? _loadDaily(DateTime day, LocalSource src) {
+    try {
+      final f = File(_dailyPath());
+      if (!f.existsSync()) return null;
+      final j = (jsonDecode(f.readAsStringSync()) as Map)
+          .cast<String, Object?>();
+      if (j['date'] != _dayKey(day)) return null;
+      final tracks = [for (final e in src.entries) src.track(e)];
+      final byKey = {for (final t in tracks) t.key: t};
+      final picks = <DailyPick>[];
+      for (final x in j['picks'] as List? ?? const []) {
+        if (x is! Map) continue;
+        final key = '${x['key'] ?? ''}';
+        final t = byKey[key];
+        if (t == null) continue;
+        final name = '${x['reason'] ?? ''}';
+        picks.add(
+          DailyPick(
+            track: t,
+            reason: DailyReason.values.firstWhere(
+              (r) => r.name == name,
+              orElse: () => DailyReason.rotation,
+            ),
+            score: 0,
+          ),
+        );
+      }
+      // Too few songs left (files moved or removed): build a fresh mix
+      if (picks.length < math.min(8, byKey.length)) return null;
+      return DailyMix(date: day, picks: picks);
+    } catch (e) {
+      debugPrint('daily: $e');
+      return null;
+    }
+  }
+
+  void _saveDaily(DailyMix mix) {
+    try {
+      final f = File(_dailyPath());
+      f.parent.createSync(recursive: true);
+      f.writeAsStringSync(
+        jsonEncode({
+          'date': _dayKey(mix.date),
+          'picks': [
+            for (final p in mix.picks)
+              {'key': p.track.key, 'reason': p.reason.name},
+          ],
+        }),
+      );
+    } catch (e) {
+      debugPrint('daily: $e');
+    }
+  }
+
+  // ───── Completed local metadata ─────
+  // Files often have no cover or only a year in their tags. After a scan, a
+  // plugin source is asked for the missing album cover and full release date,
+  // in small batches, and the results are stored in local_meta.json. Applying
+  // them needs no network (see LocalMeta).
+
+  static String _localMetaPath() => p.join(supportDir(), 'local_meta.json');
+
+  /// Lookups per app session; the rest continues next launch.
+  static const _metaBatch = 300;
+  static const _metaDelay = Duration(milliseconds: 1800);
+  static const _metaRetryPause = Duration(minutes: 15);
+
+  final LocalMeta localMeta = LocalMeta();
+  Timer? _metaTimer;
+  bool _metaRunning = false;
+
+  void _loadLocalMeta() {
+    try {
+      localMeta.load(_localMetaPath());
+    } catch (e) {
+      debugPrint('local meta: $e');
+    }
+  }
+
+  void _saveLocalMeta() {
+    try {
+      localMeta.save(_localMetaPath());
+    } catch (e) {
+      debugPrint('local meta: $e');
+    }
+  }
+
+  /// Schedules completing missing covers and dates. Quietly does nothing when a
+  /// batch is already running or no plugin supports search (offline, local only).
+  void _kickMetaEnrichment(LocalSource src) {
+    if (_metaRunning) return;
+    _metaTimer?.cancel();
+    _metaTimer = Timer(const Duration(seconds: 4), () {
+      _enrichLocalMeta(src)
+          .catchError((Object e) => debugPrint('local meta: $e'));
+    });
+  }
+
+  PluginSource? _metaSource() {
+    // Netease has full release dates; video sources such as YouTube Music
+    // usually only have a year and return thumbnails as album art. Prefer a
+    // signed-in Netease when it's available, otherwise use the current source.
+    final signedIn = [
+      for (final s in plugins)
+        if (s.can(Op.search) && accounts.containsKey(s.id)) s,
+    ];
+    for (final s in signedIn) {
+      if (s.id == 'netease') return s;
+    }
+    final active = sources[sourceId];
+    if (active is PluginSource && active.can(Op.search)) return active;
+    return signedIn.isEmpty ? null : signedIn.first;
+  }
+
+  Future<void> _enrichLocalMeta(LocalSource src) async {
+    if (_metaRunning || !identical(local, src)) return;
+    _metaRunning = true;
+    var done = 0;
+    var retries = 0;
+    try {
+      // Batches with a pause between them: a large library finishes in one
+      // session without hammering the source.
+      while (identical(local, src)) {
+        final first = _metaSource();
+        if (first == null) break;
+        final jobs = _metaJobs(src);
+        if (jobs.isEmpty) break;
+        var batch = 0;
+        var failures = 0;
+        var aborted = false;
+        for (final job in jobs) {
+          if (!identical(local, src)) break;
+          final s = _metaSource();
+          if (s == null || s.id != first.id) break;
+          final got = await _lookUpMeta(s, job);
+          if (got == null) {
+            // Network error or rate limit: keep the job for the next run, and
+            // stop when the source keeps failing
+            if (++failures >= 3) {
+              aborted = true;
+              break;
+            }
+            await Future<void>.delayed(const Duration(seconds: 8));
+            continue;
+          }
+          failures = 0;
+          batch++;
+          done++;
+          final old = job.isAlbum
+              ? localMeta.album(job.key)
+              : localMeta.track(job.key);
+          final merged = LocalMetaEntry(
+            cover: got.cover.isNotEmpty ? got.cover : (old?.cover ?? ''),
+            released: got.released.isNotEmpty
+                ? got.released
+                : (old?.released ?? ''),
+            tried: got.tried,
+            aliasTried: got.aliasTried > 0
+                ? got.aliasTried
+                : (old?.aliasTried ?? 0),
+          );
+          if (job.isAlbum) {
+            localMeta.setAlbum(job.key, merged);
+          } else {
+            localMeta.setTrack(job.key, merged);
+          }
+          if (done % 10 == 0) _saveLocalMeta();
+          if (done % 40 == 0) await _refreshLocalMetaView(src);
+          await Future<void>.delayed(_metaDelay);
+        }
+        if (batch > 0) {
+          _saveLocalMeta();
+          await _refreshLocalMetaView(src);
+        }
+        if (batch == 0) break;
+        if (aborted) {
+          // The source is rate limiting or offline: try again later in this
+          // session instead of giving up until the next launch
+          if (++retries > 2) break;
+          await Future<void>.delayed(_metaRetryPause);
+          continue;
+        }
+        await Future<void>.delayed(const Duration(minutes: 2));
+      }
+    } finally {
+      _metaRunning = false;
+      if (done > 0) {
+        _saveLocalMeta();
+        await _refreshLocalMetaView(src);
+      }
+    }
+  }
+
+  /// Albums and albumless songs whose cover or full release date is missing
+  /// and hasn't been looked up in the last 30 days. Undated entries saved
+  /// before artist aliases were supported get one more pass. Covers come
+  /// first, then the newest files.
+  List<_MetaJob> _metaJobs(LocalSource src) {
+    final now = DateTime.now();
+    bool tried(LocalMetaEntry? e) =>
+        e != null &&
+        e.tried > 0 &&
+        now.difference(DateTime.fromMillisecondsSinceEpoch(e.tried * 1000)) <
+            const Duration(days: 30);
+
+    final jobs = <_MetaJob>[];
+    final albums = <String, List<LocalEntry>>{};
+    for (final e in src.entries) {
+      if (e.album.isNotEmpty) {
+        (albums[LocalSource.albumId(e)] ??= []).add(e);
+        continue;
+      }
+      final key = LocalSource.trackKey(e);
+      final meta = localMeta.track(key);
+      final hasCover = e.cover.isNotEmpty || (meta?.cover.isNotEmpty ?? false);
+      final hasFull =
+          e.released.split('-').length >= 3 ||
+          (meta?.released.split('-').length ?? 0) >= 3;
+      // Entries saved before alias lookups get one more chance when only the
+      // date is missing
+      if (tried(meta) && (hasFull || (meta?.aliasTried ?? 0) > 0)) continue;
+      if (hasCover && hasFull) continue;
+      jobs.add(
+        _MetaJob(
+          key: key,
+          album: '',
+          title: e.title,
+          artist: e.artists.isNotEmpty ? e.artists.first : e.albumArtist,
+          isAlbum: false,
+          missingCover: !hasCover,
+          modified: e.modified,
+        ),
+      );
+    }
+    for (final MapEntry(key: id, value: list) in albums.entries) {
+      final meta = localMeta.album(id);
+      final hasCover =
+          list.any((e) => e.cover.isNotEmpty) ||
+          (meta?.cover.isNotEmpty ?? false);
+      final hasFull =
+          list.any((e) => e.released.split('-').length >= 3) ||
+          (meta?.released.split('-').length ?? 0) >= 3;
+      if (tried(meta) && (hasFull || (meta?.aliasTried ?? 0) > 0)) continue;
+      if (hasCover && hasFull) continue;
+      final rep = list.reduce((a, b) => a.modified.isAfter(b.modified) ? a : b);
+      jobs.add(
+        _MetaJob(
+          key: id,
+          album: rep.album,
+          title: rep.title,
+          artist: rep.albumArtist.isNotEmpty
+              ? rep.albumArtist
+              : (rep.artists.isEmpty ? '' : rep.artists.first),
+          isAlbum: true,
+          missingCover: !hasCover,
+          modified: rep.modified,
+        ),
+      );
+    }
+    jobs.sort((a, b) {
+      final c = (a.missingCover ? 0 : 1).compareTo(b.missingCover ? 0 : 1);
+      return c != 0 ? c : b.modified.compareTo(a.modified);
+    });
+    return jobs.take(_metaBatch).toList();
+  }
+
+  /// One search for an album (then its representative song), or for an
+  /// albumless song. Null means the source failed; an empty entry means no
+  /// match and is cached as "tried".
+  Future<LocalMetaEntry?> _lookUpMeta(Source s, _MetaJob job) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    try {
+      m.Album? album;
+      if (job.isAlbum) {
+        album = await _searchAlbum(s, job.album, job.artist);
+      }
+      if (album != null) {
+        album = await _albumDetail(s, album, needsDate: true);
+        return LocalMetaEntry(
+          cover: album.imageUrl,
+          released: album.released,
+          tried: now,
+          aliasTried: now,
+        );
+      }
+      final t = await _searchTrack(s, job.title, job.artist);
+      if (t == null) {
+        return LocalMetaEntry(tried: now, aliasTried: now);
+      }
+      final found = await _albumDetail(s, t.album, needsDate: true);
+      return LocalMetaEntry(
+        cover: found.imageUrl.isNotEmpty ? found.imageUrl : t.album.imageUrl,
+        released: found.released,
+        tried: now,
+        aliasTried: now,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Searches by album name and artist; when that fails, retries with the
+  /// source's name for the artist (A-Lin is 黄丽玲 on Netease).
+  Future<m.Album?> _searchAlbum(Source s, String name, String artist) async {
+    final r = await s.search('$name $artist'.trim(), m.SearchKind.albums);
+    final hit = matchAlbum(r.albums, name, artist);
+    if (hit != null) return hit;
+    final alias = await _artistAlias(s, artist);
+    if (alias.isEmpty || foldArtist(alias) == foldArtist(artist)) return null;
+    final again = await s.search('$name $alias'.trim(), m.SearchKind.albums);
+    return matchAlbum(again.albums, name, alias);
+  }
+
+  /// Same for an albumless song: title and artist, then artist alias.
+  Future<m.Track?> _searchTrack(Source s, String title, String artist) async {
+    final r = await s.search('$title $artist'.trim(), m.SearchKind.tracks);
+    final hit = matchTrack(r.tracks, title, artist);
+    if (hit != null) return hit;
+    final alias = await _artistAlias(s, artist);
+    if (alias.isEmpty || foldArtist(alias) == foldArtist(artist)) return null;
+    final again = await s.search('$title $alias'.trim(), m.SearchKind.tracks);
+    return matchTrack(again.tracks, title, alias);
+  }
+
+  /// Resolves (and caches) the source's spelling of a tag's artist name.
+  Future<String> _artistAlias(Source s, String artist) async {
+    final key = foldArtist(artist);
+    if (key.isEmpty) return '';
+    final cached = localMeta.artist(key);
+    if (cached != null) return cached.name;
+    try {
+      final r = await s.search(artist, m.SearchKind.artists);
+      final name = pickArtistAlias(r.artists, artist);
+      localMeta.setArtist(
+        key,
+        ArtistAlias(
+          name: name,
+          tried: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        ),
+      );
+      _saveLocalMeta();
+      return name;
+    } on Object {
+      return '';
+    }
+  }
+
+  /// Search results often only have the cover; the album detail has both the
+  /// cover and the full release date. Only fetched when the date is missing.
+  Future<m.Album> _albumDetail(
+    Source s,
+    m.Album album, {
+    required bool needsDate,
+  }) async {
+    if (!needsDate ||
+        album.released.split('-').length >= 3 ||
+        album.id.isEmpty ||
+        !s.can(Op.album)) {
+      return album;
+    }
+    try {
+      return (await s.album(album.id)).album;
+    } on Object {
+      return album;
+    }
+  }
+
+  /// New covers and dates are visible right away: rebuild the local album
+  /// shelf and the cached library, and let the daily mix pick up its songs again.
+  Future<void> _refreshLocalMetaView(LocalSource src) async {
+    if (!identical(local, src)) return;
+    final albums = await _localAlbums(src);
+    if (!identical(local, src)) return;
+    libraryAlbums = albums;
+    _libraries.remove('local');
+    refreshDailyMix();
+    notifyListeners();
+  }
+
   // ───── Player ─────
   // Songs in the queue are played by AudioEngine.
   List<Track> queue = [];
@@ -2168,6 +2642,7 @@ class AppState extends ChangeNotifier {
   late final _scrobbler = Scrobbler(
     onNowPlaying: (t) => _broadcast(Op.nowPlaying, (s) => s.nowPlaying(t)),
     onScrobble: (t, at, ms) {
+      _recordListen(t, at, ms);
       sources[t.source]
           ?.played(t)
           .catchError((Object e) => debugPrint('played ${t.source}: $e'));
@@ -3802,8 +4277,11 @@ class AppState extends ChangeNotifier {
       _volumeSave!.cancel();
       _savePrefs({'volume': volume, 'muted': muted});
     }
+    _metaTimer?.cancel();
     _playerSave?.cancel();
     _savePlayer();
+    // Quitting right after a song counted: keep the listen for the daily mix
+    if (_listensSave?.isActive ?? false) _saveListens();
     _engineKey = null;
     _engine?.dispose();
     audioCache.dispose();
@@ -3933,4 +4411,26 @@ class SearchHit {
     if (cover.isNotEmpty) 'cover': cover,
     if (track != null) 'track': track!.toJson(),
   };
+}
+
+/// One album or albumless song waiting for a cover or release date.
+class _MetaJob {
+  const _MetaJob({
+    required this.key,
+    required this.album,
+    required this.title,
+    required this.artist,
+    required this.isAlbum,
+    required this.missingCover,
+    required this.modified,
+  });
+
+  /// Album id, or the track key for an albumless song.
+  final String key;
+  final String album, title, artist;
+  final bool isAlbum;
+  final bool missingCover;
+
+  /// Newest of the album's files, for ordering the queue.
+  final DateTime modified;
 }

@@ -10,6 +10,7 @@ import 'l10n/l10n.dart';
 import 'menus.dart';
 import 'pages/album.dart';
 import 'pages/coverflow.dart';
+import 'pages/daily.dart';
 import 'pages/library.dart';
 import 'pages/now_playing.dart';
 import 'pages/plugin_ui.dart';
@@ -382,6 +383,8 @@ class PageHost extends StatelessWidget {
                 title: context.l10n.navDiscover,
                 discover: true,
               );
+      case 'daily':
+        return const DailyPage();
       case 'library':
         return LibraryPage(tab: seg.length > 2 ? seg[2] : 'albums');
       case 'coverflow':
@@ -517,6 +520,13 @@ class Rail extends StatelessWidget {
                   context.l10n.navLibrary,
                   on('/library') || on('/album') || on('/playlist'),
                   () => app.goTab(2),
+                ),
+                const SizedBox(height: 8),
+                _NavBtn(
+                  'trending',
+                  context.l10n.navDaily,
+                  on('/daily'),
+                  () => app.go('/daily'),
                 ),
                 const SizedBox(height: 8),
                 _NavBtn(

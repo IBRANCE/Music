@@ -577,5 +577,19 @@
   "sleepCustomAction": "Starten",
   "toastSleepIn": "Wiedergabe stoppt in {n} Min.",
   "toastSleepAfterTrack": "Wiedergabe stoppt nach diesem Titel",
-  "toastSleepOff": "Schlaftimer aus"
+  "toastSleepOff": "Schlaftimer aus",
+
+  "navDaily": "Tagesmix",
+  "dailyDescription": "Aus deiner lokalen Bibliothek gewählt – nach deinem Hörverlauf, was du zuletzt oft hörst und was an diesem Tag in früheren Jahren erschien. Täglich neu.",
+  "dailyEmptyTitle": "Noch nichts zu empfehlen",
+  "dailyEmptySub": "Füge einen lokalen Musikordner hinzu, dann wählt der Tagesmix 30 Titel daraus.",
+  "dailyColReason": "Warum dieser Titel",
+  "dailyReasonOnThisDay": "An diesem Tag",
+  "dailyReasonRediscover": "Lange nicht gehört",
+  "dailyReasonLiked": "Deine Favoriten",
+  "dailyReasonFavorite": "Oft gehört",
+  "dailyReasonNewArrival": "Neu dabei",
+  "dailyReasonTrending": "Diese Woche beliebt",
+  "dailyReasonDiscovery": "Nach deinem Geschmack",
+  "dailyReasonRotation": "Für dich"
 }

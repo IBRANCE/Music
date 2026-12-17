@@ -1970,4 +1970,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get toastSleepOff => 'Temporizador desactivado';
+
+  @override
+  String get navDaily => 'Selección diaria';
+
+  @override
+  String get dailyDescription =>
+      'Elegida de tu biblioteca local según lo que escuchas, lo que has oído últimamente y lo que salió tal día como hoy en años anteriores. Cambia cada día.';
+
+  @override
+  String get dailyEmptyTitle => 'Aún no hay nada que recomendar';
+
+  @override
+  String get dailyEmptySub =>
+      'Añade una carpeta de música local y la selección diaria elegirá 30 canciones de allí.';
+
+  @override
+  String get dailyColReason => 'Por qué está aquí';
+
+  @override
+  String get dailyReasonOnThisDay => 'Tal día como hoy';
+
+  @override
+  String get dailyReasonRediscover => 'Hacía tiempo';
+
+  @override
+  String get dailyReasonLiked => 'Tus favoritos';
+
+  @override
+  String get dailyReasonFavorite => 'Muy escuchadas';
+
+  @override
+  String get dailyReasonNewArrival => 'Recién llegadas';
+
+  @override
+  String get dailyReasonTrending => 'Populares esta semana';
+
+  @override
+  String get dailyReasonDiscovery => 'A tu gusto';
+
+  @override
+  String get dailyReasonRotation => 'Para ti';
 }

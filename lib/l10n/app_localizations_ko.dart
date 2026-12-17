@@ -1923,4 +1923,44 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get toastSleepOff => '취침 타이머를 껐습니다';
+
+  @override
+  String get navDaily => '매일 추천';
+
+  @override
+  String get dailyDescription =>
+      '재생 기록, 최근 자주 듣는 곡, 예전 같은 날 발매된 곡을 바탕으로 로컬 라이브러리에서 골라 매일 새로 만듭니다.';
+
+  @override
+  String get dailyEmptyTitle => '아직 추천할 곡이 없습니다';
+
+  @override
+  String get dailyEmptySub => '로컬 음악 폴더를 추가하면 매일 30곡을 골라 추천합니다.';
+
+  @override
+  String get dailyColReason => '추천 이유';
+
+  @override
+  String get dailyReasonOnThisDay => '옛날 오늘';
+
+  @override
+  String get dailyReasonRediscover => '오랜만에';
+
+  @override
+  String get dailyReasonLiked => '좋아하는 곡';
+
+  @override
+  String get dailyReasonFavorite => '자주 듣는 곡';
+
+  @override
+  String get dailyReasonNewArrival => '새로 추가됨';
+
+  @override
+  String get dailyReasonTrending => '이번 주 인기';
+
+  @override
+  String get dailyReasonDiscovery => '취향 저격';
+
+  @override
+  String get dailyReasonRotation => '추천 곡';
 }

@@ -20,7 +20,11 @@ import '../../version.dart' show appVersion;
 import '../lrc.dart';
 import '../models.dart';
 import '../source.dart';
+import 'local_meta.dart';
 import 'mp3_info.dart';
+
+// Re-exported for callers that used fold() from this file (daily mix, playlists).
+export 'local_meta.dart' show fold;
 
 /// Extensions the local source can play → Stream.type.
 const audioTypes = {
@@ -42,9 +46,6 @@ const audioTypes = {
 const _coverNames = ['cover', 'folder', 'front', 'album', 'albumart'];
 const _coverExts = ['.jpg', '.jpeg', '.png', '.webp'];
 
-/// Folding for search and grouping: lowercase, trim, collapse whitespace.
-String fold(String s) => s.toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
-
 /// A song in the scan results. Only primitive types, so it can cross isolates.
 class LocalEntry {
   LocalEntry({
@@ -54,6 +55,7 @@ class LocalEntry {
     required this.album,
     required this.albumArtist,
     required this.year,
+    required this.released,
     required this.disc,
     required this.number,
     required this.durationMs,
@@ -69,6 +71,11 @@ class LocalEntry {
   final List<String> artists;
   final int year, disc, number, durationMs;
 
+  /// Release date from the tags: `2024-03-01` when the tag has a full date,
+  /// `2024` when only the year is known, empty if unknown. The daily mix uses
+  /// the full date to find songs released on this day in earlier years.
+  final String released;
+
   /// File mtime and size are enough to tell whether a cached entry is still valid.
   final DateTime modified;
   final int size;
@@ -80,6 +87,7 @@ class LocalEntry {
     album: album,
     albumArtist: albumArtist,
     year: year,
+    released: released,
     disc: disc,
     number: number,
     durationMs: durationMs,
@@ -96,6 +104,7 @@ Map<String, dynamic> _entryToJson(LocalEntry e) => {
   'album': e.album,
   'albumArtist': e.albumArtist,
   'year': e.year,
+  'released': e.released,
   'disc': e.disc,
   'number': e.number,
   'durationMs': e.durationMs,
@@ -111,6 +120,7 @@ LocalEntry _entryFromJson(Map<String, dynamic> j) => LocalEntry(
   album: j['album'] as String,
   albumArtist: j['albumArtist'] as String,
   year: j['year'] as int,
+  released: _releasedFromJson(j),
   disc: j['disc'] as int,
   number: j['number'] as int,
   durationMs: j['durationMs'] as int,
@@ -123,19 +133,23 @@ class LocalSource extends Source {
   /// [folders]: folders to scan; [cacheDir]: where covers extracted from tags are stored.
   /// [indexFile]: optional persistent index so unchanged files skip tag parsing.
   /// [forceRescan]: ignore the index and read every tag.
+  /// [meta]: covers and release dates completed from a plugin source; read live,
+  /// so updates apply without a rescan.
   LocalSource({
     required this.folders,
     required this.cacheDir,
     this.indexFile,
     this.forceRescan = false,
+    this.meta,
   });
 
   final List<String> folders;
   final String cacheDir;
   final String? indexFile;
   final bool forceRescan;
+  final LocalMeta? meta;
 
-  static const _indexSchema = 1;
+  static const _indexSchema = 2;
 
   List<String> get _normalizedFolders => [
     for (final f in {for (final f in folders) p.normalize(f)}) f,
@@ -167,6 +181,10 @@ class LocalSource extends Source {
 
   /// When the album was added: the modification time of its newest file.
   Map<String, String> _albumAdded = const {};
+
+  /// Release date per album: a full date if any track's tag has one, otherwise
+  /// the year of the first track that knows it.
+  Map<String, String> _albumReleased = const {};
 
   List<LocalEntry> get entries => _entries;
   int get trackCount => _entries.length;
@@ -317,15 +335,35 @@ class LocalSource extends Source {
             .reduce((a, b) => a.isAfter(b) ? a : b)
             .toIso8601String(),
     };
+    _albumReleased = {
+      for (final MapEntry(:key, :value) in byAlbum.entries)
+        // The longest string is the most precise date (2024-03-01 beats 2024)
+        key: value
+            .map((e) => e.released)
+            .reduce((a, b) => b.length > a.length ? b : a),
+    };
   }
 
   static String albumId(LocalEntry e) =>
       'al:${fold(e.albumArtist)}\x01${fold(e.album)}';
   static String artistId(String name) => 'ar:${fold(name)}';
 
-  String _uri(String path) => path.isEmpty ? '' : Uri.file(path).toString();
+  /// Local paths become file URIs; URLs completed from a plugin source (album
+  /// covers) are already URIs and pass through.
+  String _uri(String path) {
+    if (path.isEmpty) return '';
+    if (path.startsWith('http://') ||
+        path.startsWith('https://') ||
+        path.startsWith('file://')) {
+      return path;
+    }
+    return Uri.file(path).toString();
+  }
 
   String _albumCover(LocalEntry e) {
+    // A completed cover wins: it's either the only one or a correction
+    final completed = meta?.album(albumId(e))?.cover ?? '';
+    if (completed.isNotEmpty) return completed;
     if (e.cover.isNotEmpty) return e.cover;
     for (final track in _byAlbum[albumId(e)] ?? const <LocalEntry>[]) {
       if (track.cover.isNotEmpty) return track.cover;
@@ -333,28 +371,64 @@ class LocalSource extends Source {
     return '';
   }
 
-  Album _album(LocalEntry e, {bool withAlbumCover = false}) => e.album.isEmpty
-      ? const Album(id: '', name: '')
-      : Album(
-          id: albumId(e),
-          name: e.album,
-          imageUrl: _uri(withAlbumCover ? _albumCover(e) : e.cover),
-          artists: e.albumArtist.isEmpty
-              ? const []
-              : [Artist(id: artistId(e.albumArtist), name: e.albumArtist)],
-          released: e.year > 0 ? '${e.year}' : '',
-          added: _albumAdded[albumId(e)] ?? '',
-        );
+  /// Key for the cover and date completed for an albumless song.
+  static String trackKey(LocalEntry e) {
+    final artist = e.artists.isNotEmpty ? e.artists.first : e.albumArtist;
+    return '${fold(e.title)}\x01${fold(artist)}';
+  }
 
-  Track track(LocalEntry e) => Track(
-    id: e.path,
-    source: id,
-    name: e.title,
-    artists: [for (final a in e.artists) Artist(id: artistId(a), name: a)],
-    album: _album(e),
-    duration: e.durationMs,
-    added: e.modified.toIso8601String(),
-  );
+  Album _album(LocalEntry e, {bool withAlbumCover = false}) {
+    if (e.album.isEmpty) return const Album(id: '', name: '');
+    final id = albumId(e);
+    final completed = meta?.album(id);
+    // A completed cover can be a correction, so it beats the file's art;
+    // otherwise album summaries and pages can use a sibling file's cover.
+    final doneCover = completed?.cover ?? '';
+    final local = withAlbumCover ? _albumCover(e) : e.cover;
+    final cover = doneCover.isNotEmpty ? doneCover : local;
+    // A full date from the source beats a year-only tag; a full tag date stays
+    var released = _albumReleased[id] ?? '';
+    final done = completed?.released ?? '';
+    if (done.isNotEmpty && done.length > released.length) released = done;
+    return Album(
+      id: id,
+      name: e.album,
+      imageUrl: _uri(cover),
+      artists: e.albumArtist.isEmpty
+          ? const []
+          : [Artist(id: artistId(e.albumArtist), name: e.albumArtist)],
+      released: released,
+      added: _albumAdded[id] ?? '',
+    );
+  }
+
+  Track track(LocalEntry e) {
+    final album = e.album.isNotEmpty ? _album(e) : _albumless(e);
+    return Track(
+      id: e.path,
+      source: id,
+      name: e.title,
+      artists: [for (final a in e.artists) Artist(id: artistId(a), name: a)],
+      album: album,
+      duration: e.durationMs,
+      added: e.modified.toIso8601String(),
+    );
+  }
+
+  /// A song with no album tag still gets a cover and release date when one was
+  /// completed, kept on an album object with an empty id so nothing treats it
+  /// as a real album.
+  Album _albumless(LocalEntry e) {
+    final completed = meta?.track(trackKey(e));
+    final done = completed?.cover ?? '';
+    final cover = done.isNotEmpty ? done : e.cover;
+    return Album(
+      id: '',
+      name: '',
+      imageUrl: _uri(cover),
+      released: completed?.released ?? e.released,
+    );
+  }
 
   List<Album> _albums(Iterable<LocalEntry> es) {
     final seen = <String>{};
@@ -834,6 +908,7 @@ LocalEntry _entry(
     album: album,
     albumArtist: album.isEmpty ? '' : albumArtist,
     year: m?.year?.year ?? 0,
+    released: _releaseDate(m?.year),
     disc: m?.discNumber ?? folderDisc ?? 0,
     number: m?.trackNumber ?? 0,
     durationMs: duration?.inMilliseconds ?? 0,
@@ -841,6 +916,23 @@ LocalEntry _entry(
     modified: st.modified,
     size: st.size,
   );
+}
+
+/// A year-only tag parses as January 1st; keep it as a year so the daily mix
+/// doesn't treat every January 1st as the song's release day.
+String _releaseDate(DateTime? d) {
+  if (d == null || d.year <= 0) return '';
+  if (d.month == 1 && d.day == 1) return '${d.year}';
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${d.year.toString().padLeft(4, '0')}-${two(d.month)}-${two(d.day)}';
+}
+
+/// Index files written before full dates were stored only have `year`.
+String _releasedFromJson(Map<String, dynamic> j) {
+  final r = j['released'];
+  if (r is String && r.isNotEmpty) return r;
+  final y = j['year'];
+  return y is int && y > 0 ? '$y' : '';
 }
 
 String? _clean(String? s) {

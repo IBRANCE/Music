@@ -1957,4 +1957,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toastSleepOff => 'Sleep timer off';
+
+  @override
+  String get navDaily => 'Daily Mix';
+
+  @override
+  String get dailyDescription =>
+      'Picked from your local library by your listening history, what you have played lately and what came out on this day in earlier years. Changes every day.';
+
+  @override
+  String get dailyEmptyTitle => 'Nothing to recommend yet';
+
+  @override
+  String get dailyEmptySub =>
+      'Add a local music folder and the daily mix will pick 30 songs from it.';
+
+  @override
+  String get dailyColReason => 'Why it is here';
+
+  @override
+  String get dailyReasonOnThisDay => 'On this day';
+
+  @override
+  String get dailyReasonRediscover => 'Long time no hear';
+
+  @override
+  String get dailyReasonLiked => 'You liked it';
+
+  @override
+  String get dailyReasonFavorite => 'On repeat';
+
+  @override
+  String get dailyReasonNewArrival => 'New arrival';
+
+  @override
+  String get dailyReasonTrending => 'Hot this week';
+
+  @override
+  String get dailyReasonDiscovery => 'Up your alley';
+
+  @override
+  String get dailyReasonRotation => 'For you';
 }

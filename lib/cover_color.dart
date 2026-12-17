@@ -181,6 +181,9 @@ class CoverColors extends ChangeNotifier {
   }
 
   static Future<CoverPalette> _extract(String coverId) async {
+    // No cover (a song without artwork): use the fallback palette without
+    // touching the disk, and don't leave a pending future behind for tests
+    if (coverId.isEmpty) return CoverPalette.fallback;
     try {
       final codec = await ui.instantiateImageCodec(
         await _bytes(coverId),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:yesplaymusic/music/local/local_meta.dart';
 import 'package:yesplaymusic/music/local/local_source.dart';
 import 'package:yesplaymusic/music/lrc.dart';
 import 'package:yesplaymusic/music/models.dart';
@@ -205,6 +206,8 @@ void main() {
 
     final page = await src.album(album.id);
     expect(page.tracks.map((t) => t.name), ['Kill Bill', 'Snooze']);
+    // Full release date from the tag, so the daily mix can find "on this day" songs
+    expect(page.tracks.first.album.released, '2022-12-09');
     expect(page.tracks.last.duration, inInclusiveRange(1450, 1550));
     expect(page.tracks.every((t) => t.source == 'local'), isTrue);
   });
@@ -841,6 +844,71 @@ void main() {
           ),
         ),
       );
+    },
+  );
+
+  // Covers and full release dates completed from a plugin source apply without
+  // touching the files, to albums and to songs that have no album tag.
+  test(
+    'completed cover and release date apply to albums and loose songs',
+    () async {
+      final root = p.join(tmp.path, 'Completed');
+      wav(
+        p.join(root, 'tagged.wav'),
+        info: {
+          'INAM': 'Tagged',
+          'IART': 'Artist',
+          'IPRD': 'Album X',
+          'ICRD': '2016',
+        },
+      );
+      wav(p.join(root, 'loose.wav'), info: {'INAM': 'Loose', 'IART': 'Artist'});
+      final plain = LocalSource(
+        folders: [root],
+        cacheDir: p.join(tmp.path, 'c9'),
+      );
+      await plain.scan();
+      final tagged = plain.entries.firstWhere((e) => e.title == 'Tagged');
+      final loose = plain.entries.firstWhere((e) => e.title == 'Loose');
+
+      final meta = LocalMeta()
+        ..setAlbum(
+          LocalSource.albumId(tagged),
+          const LocalMetaEntry(
+            cover: 'https://example.com/album.jpg',
+            released: '2016-07-15',
+          ),
+        )
+        ..setTrack(
+          LocalSource.trackKey(loose),
+          const LocalMetaEntry(
+            cover: 'https://example.com/loose.jpg',
+            released: '2018-03-02',
+          ),
+        );
+      final s = LocalSource(
+        folders: [root],
+        cacheDir: p.join(tmp.path, 'c9'),
+        meta: meta,
+      );
+      await s.scan();
+
+      final t = s.track(tagged);
+      expect(t.album.imageUrl, 'https://example.com/album.jpg');
+      expect(
+        t.album.released,
+        '2016-07-15',
+        reason: 'full date beats the year',
+      );
+      // Covers completed for an album show on the album, not on each song row
+      final page = await s.album(LocalSource.albumId(tagged));
+      expect(page.album.imageUrl, 'https://example.com/album.jpg');
+      expect(page.album.released, '2016-07-15');
+
+      final l = s.track(loose);
+      expect(l.album.id, '', reason: 'still not a real album');
+      expect(l.album.imageUrl, 'https://example.com/loose.jpg');
+      expect(l.album.released, '2018-03-02');
     },
   );
 

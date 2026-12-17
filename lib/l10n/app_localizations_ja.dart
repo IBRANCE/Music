@@ -1923,4 +1923,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get toastSleepOff => 'スリープタイマーをオフにしました';
+
+  @override
+  String get navDaily => '毎日のおすすめ';
+
+  @override
+  String get dailyDescription =>
+      '再生履歴、最近よく聴く曲、過去の同じ日にリリースされた曲からローカルライブラリを選曲します。毎日更新されます。';
+
+  @override
+  String get dailyEmptyTitle => 'まだおすすめできる曲がありません';
+
+  @override
+  String get dailyEmptySub => 'ローカル音楽フォルダーを追加すると、毎日 30 曲を選んでおすすめします。';
+
+  @override
+  String get dailyColReason => 'おすすめの理由';
+
+  @override
+  String get dailyReasonOnThisDay => '過去の今日';
+
+  @override
+  String get dailyReasonRediscover => '久しぶり';
+
+  @override
+  String get dailyReasonLiked => 'お気に入り';
+
+  @override
+  String get dailyReasonFavorite => 'よく聴く';
+
+  @override
+  String get dailyReasonNewArrival => '新着';
+
+  @override
+  String get dailyReasonTrending => '今週のよく聴く曲';
+
+  @override
+  String get dailyReasonDiscovery => '好みに合う';
+
+  @override
+  String get dailyReasonRotation => 'あなたへ';
 }

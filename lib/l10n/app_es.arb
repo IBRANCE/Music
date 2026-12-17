@@ -577,5 +577,19 @@
   "sleepCustomAction": "Iniciar",
   "toastSleepIn": "La reproducción se detendrá en {n} min",
   "toastSleepAfterTrack": "La reproducción se detendrá tras esta canción",
-  "toastSleepOff": "Temporizador desactivado"
+  "toastSleepOff": "Temporizador desactivado",
+
+  "navDaily": "Selección diaria",
+  "dailyDescription": "Elegida de tu biblioteca local según lo que escuchas, lo que has oído últimamente y lo que salió tal día como hoy en años anteriores. Cambia cada día.",
+  "dailyEmptyTitle": "Aún no hay nada que recomendar",
+  "dailyEmptySub": "Añade una carpeta de música local y la selección diaria elegirá 30 canciones de allí.",
+  "dailyColReason": "Por qué está aquí",
+  "dailyReasonOnThisDay": "Tal día como hoy",
+  "dailyReasonRediscover": "Hacía tiempo",
+  "dailyReasonLiked": "Tus favoritos",
+  "dailyReasonFavorite": "Muy escuchadas",
+  "dailyReasonNewArrival": "Recién llegadas",
+  "dailyReasonTrending": "Populares esta semana",
+  "dailyReasonDiscovery": "A tu gusto",
+  "dailyReasonRotation": "Para ti"
 }

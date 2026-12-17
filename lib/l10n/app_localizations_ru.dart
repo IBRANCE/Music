@@ -1964,4 +1964,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get toastSleepOff => 'Таймер сна выключен';
+
+  @override
+  String get navDaily => 'Подборка дня';
+
+  @override
+  String get dailyDescription =>
+      'Выбрано из локальной библиотеки по истории прослушиваний, недавним повторам и релизам этого дня в прошлые годы. Обновляется каждый день.';
+
+  @override
+  String get dailyEmptyTitle => 'Пока нечего рекомендовать';
+
+  @override
+  String get dailyEmptySub =>
+      'Добавьте папку с локальной музыкой — подборка дня будет выбирать из неё 30 треков.';
+
+  @override
+  String get dailyColReason => 'Почему этот трек';
+
+  @override
+  String get dailyReasonOnThisDay => 'В этот день';
+
+  @override
+  String get dailyReasonRediscover => 'Давно не слушали';
+
+  @override
+  String get dailyReasonLiked => 'Избранное';
+
+  @override
+  String get dailyReasonFavorite => 'Часто слушаете';
+
+  @override
+  String get dailyReasonNewArrival => 'Новинки';
+
+  @override
+  String get dailyReasonTrending => 'Хиты недели';
+
+  @override
+  String get dailyReasonDiscovery => 'В вашем вкусе';
+
+  @override
+  String get dailyReasonRotation => 'Для вас';
 }

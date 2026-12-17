@@ -182,6 +182,16 @@ String formatHomeDate(DateTime d, Locale locale) {
   }
 }
 
+/// Month and day, e.g. "November 28" / "11月28日"; used by the daily mix.
+String formatMonthDay(DateTime d, Locale locale) {
+  final tag = locale.toLanguageTag();
+  try {
+    return DateFormat.MMMMd(tag).format(d);
+  } catch (_) {
+    return DateFormat.MMMMd('en_US').format(d);
+  }
+}
+
 String formatCount(int count, Locale locale) =>
     NumberFormat.decimalPattern(locale.toLanguageTag()).format(count);
 

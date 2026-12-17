@@ -1973,4 +1973,45 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get toastSleepOff => 'Schlaftimer aus';
+
+  @override
+  String get navDaily => 'Tagesmix';
+
+  @override
+  String get dailyDescription =>
+      'Aus deiner lokalen Bibliothek gewählt – nach deinem Hörverlauf, was du zuletzt oft hörst und was an diesem Tag in früheren Jahren erschien. Täglich neu.';
+
+  @override
+  String get dailyEmptyTitle => 'Noch nichts zu empfehlen';
+
+  @override
+  String get dailyEmptySub =>
+      'Füge einen lokalen Musikordner hinzu, dann wählt der Tagesmix 30 Titel daraus.';
+
+  @override
+  String get dailyColReason => 'Warum dieser Titel';
+
+  @override
+  String get dailyReasonOnThisDay => 'An diesem Tag';
+
+  @override
+  String get dailyReasonRediscover => 'Lange nicht gehört';
+
+  @override
+  String get dailyReasonLiked => 'Deine Favoriten';
+
+  @override
+  String get dailyReasonFavorite => 'Oft gehört';
+
+  @override
+  String get dailyReasonNewArrival => 'Neu dabei';
+
+  @override
+  String get dailyReasonTrending => 'Diese Woche beliebt';
+
+  @override
+  String get dailyReasonDiscovery => 'Nach deinem Geschmack';
+
+  @override
+  String get dailyReasonRotation => 'Für dich';
 }

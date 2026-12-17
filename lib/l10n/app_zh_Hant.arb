@@ -577,5 +577,19 @@
   "sleepCustomAction": "開始",
   "toastSleepIn": "{n} 分鐘後停止播放",
   "toastSleepAfterTrack": "播完這首後停止播放",
-  "toastSleepOff": "已關閉睡眠定時"
+  "toastSleepOff": "已關閉睡眠定時",
+
+  "navDaily": "每日推薦",
+  "dailyDescription": "依照你的聆聽紀錄、最近常聽與往年今天發行的歌曲，從本機曲庫挑選。每天零點後更新。",
+  "dailyEmptyTitle": "還沒有可以推薦的歌曲",
+  "dailyEmptySub": "加入本機音樂資料夾，每日推薦會從這裡挑選 30 首。",
+  "dailyColReason": "推薦理由",
+  "dailyReasonOnThisDay": "往年今日",
+  "dailyReasonRediscover": "好久沒聽",
+  "dailyReasonLiked": "你喜歡的",
+  "dailyReasonFavorite": "常聽",
+  "dailyReasonNewArrival": "新加入",
+  "dailyReasonTrending": "本週熱門",
+  "dailyReasonDiscovery": "合你口味",
+  "dailyReasonRotation": "為你挑選"
 }

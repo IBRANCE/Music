@@ -73,21 +73,25 @@ class Cover extends StatelessWidget {
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2;
     final px = w == null ? null : (w! * scale * dpr).ceil();
     final tone = CoverColors.instance.peek(id)?.card;
-    Widget img = Stack(
-      fit: StackFit.expand,
-      children: [
-        ColoredBox(color: tone ?? P.raised),
-        Image(
-          image: ResizeImage.resizeIfNeeded(px, null, coverImage(id)),
-          width: w,
-          height: h,
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.medium,
-          gaplessPlayback: true,
-          errorBuilder: (_, _, _) => const SizedBox.expand(),
-        ),
-      ],
-    );
+    // No cover: keep the placeholder only. Building a FileImage('') would log
+    // a "Cannot retrieve length of file" error on every frame.
+    Widget img = id.isEmpty
+        ? ColoredBox(color: tone ?? P.raised)
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: tone ?? P.raised),
+              Image(
+                image: ResizeImage.resizeIfNeeded(px, null, coverImage(id)),
+                width: w,
+                height: h,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => const SizedBox.expand(),
+              ),
+            ],
+          );
     if (scale != 1) img = Transform.scale(scale: scale, child: img);
     final child = SizedBox(width: w, height: h, child: img);
     return ClipRSuperellipse(

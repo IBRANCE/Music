@@ -577,5 +577,19 @@
   "sleepCustomAction": "Start",
   "toastSleepIn": "Playback will stop in {n} min",
   "toastSleepAfterTrack": "Playback will stop after this track",
-  "toastSleepOff": "Sleep timer off"
+  "toastSleepOff": "Sleep timer off",
+
+  "navDaily": "Daily Mix",
+  "dailyDescription": "Picked from your local library by your listening history, what you have played lately and what came out on this day in earlier years. Changes every day.",
+  "dailyEmptyTitle": "Nothing to recommend yet",
+  "dailyEmptySub": "Add a local music folder and the daily mix will pick 30 songs from it.",
+  "dailyColReason": "Why it is here",
+  "dailyReasonOnThisDay": "On this day",
+  "dailyReasonRediscover": "Long time no hear",
+  "dailyReasonLiked": "You liked it",
+  "dailyReasonFavorite": "On repeat",
+  "dailyReasonNewArrival": "New arrival",
+  "dailyReasonTrending": "Hot this week",
+  "dailyReasonDiscovery": "Up your alley",
+  "dailyReasonRotation": "For you"
 }

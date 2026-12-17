@@ -25,6 +25,8 @@ class PlaylistData {
     this.from = '',
     this.tags = const [],
     this.editable = '',
+    this.kicker = '',
+    this.addedLabel = '',
   });
 
   /// The id in the source of the user's own playlist: enables "Remove from playlist" in the context menu. Empty for other people's playlists.
@@ -42,13 +44,24 @@ class PlaylistData {
   final String from;
   final List<(String, String)> tags;
 
+  /// Small line above the title; "Playlists" when empty. The daily mix puts the
+  /// day here.
+  final String kicker;
+
+  /// Header of the last column, which normally holds the date a song was
+  /// added; the daily mix puts the recommendation reason there instead.
+  final String addedLabel;
+
   int get total => count > 0 ? count : rows.length;
   int get seconds => rows.fold(0, (a, r) => a + r.track.seconds);
 }
 
 class PlaylistPage extends StatefulWidget {
-  const PlaylistPage({super.key, required this.data});
+  const PlaylistPage({super.key, required this.data, this.showBack = true});
   final PlaylistData data;
+
+  /// Pages opened from the sidebar (the daily mix) have no back button.
+  final bool showBack;
 
   @override
   State<PlaylistPage> createState() => _PlaylistPageState();
@@ -116,7 +129,8 @@ class _PlaylistPageState extends State<PlaylistPage> {
     final rows = _rows;
     return Stack(
       children: [
-        Positioned(left: 40, top: 20, child: BackBtn(onTap: app.back)),
+        if (widget.showBack)
+          Positioned(left: 40, top: 20, child: BackBtn(onTap: app.back)),
         Positioned(
           left: 40,
           top: 84,
@@ -205,7 +219,14 @@ class _PlaylistPageState extends State<PlaylistPage> {
                       width: 240,
                       child: tx(l.playlistColAlbum, 12, w: w700, c: P.faint),
                     ),
-                    tx(l.playlistColAdded, 12, w: w700, c: P.faint),
+                    tx(
+                      _data.addedLabel.isNotEmpty
+                          ? _data.addedLabel
+                          : l.playlistColAdded,
+                      12,
+                      w: w700,
+                      c: P.faint,
+                    ),
                     const Spacer(),
                     Ico('clock', size: 16, color: P.faint),
                   ],
@@ -323,7 +344,13 @@ class _Panel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 24),
-                    tx(l.tabPlaylists, 13, w: w700, f: F.semi, c: wa(0.6)),
+                    tx(
+                      d.kicker.isNotEmpty ? d.kicker : l.tabPlaylists,
+                      13,
+                      w: w700,
+                      f: F.semi,
+                      c: wa(0.6),
+                    ),
                     const SizedBox(height: 8),
                     Transform.translate(
                       offset: const Offset(-2, 0),

@@ -137,6 +137,7 @@ void main() {
   for (final route in [
     'home',
     'discover',
+    'daily',
     'library/albums',
     'library/tracks',
     'library/artists',
@@ -227,6 +228,37 @@ void main() {
     await t.tap(find.text('歌曲'));
     await _frames(t);
     expect(find.text('Loose Track'), findsOneWidget);
+  });
+
+  testWidgets('每日推荐把本地歌曲整理成歌单', (t) async {
+    final folder = Directory.systemTemp.createTempSync('ypm_daily_page_');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    // Released on today's month and day in an earlier year: shown as "on this day"
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final released = '2001-${two(now.month)}-${two(now.day)}';
+    wav(
+      p.join(folder.path, 'a.wav'),
+      info: {
+        'INAM': 'Daily A',
+        'IART': 'Artist A',
+        'IPRD': 'Album A',
+        'ICRD': released,
+      },
+    );
+    wav(
+      p.join(folder.path, 'b.wav'),
+      info: {'INAM': 'Daily B', 'IART': 'Artist B', 'IPRD': 'Album B'},
+    );
+    await t.runAsync(() => app.loadLibrary(folders: [folder.path]));
+    app.open('/daily');
+    await boot(t);
+
+    expect(find.text('每日推荐'), findsWidgets);
+    expect(find.text('推荐理由'), findsOneWidget);
+    expect(find.text('Daily A'), findsOneWidget);
+    expect(find.text('Daily B'), findsOneWidget);
+    expect(find.text('往年今日'), findsWidgets);
   });
 
   testWidgets('设置页各标签', (t) => settingsTabs(t, 1440));
